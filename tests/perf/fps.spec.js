@@ -87,11 +87,17 @@ async function measureTransition(page) {
           // it incremented on the loop's entry rather than on its continuation —
           // reported the sampler's own frames as the app's and looked like the
           // app doing per-frame work.
-          if (window.__frameWorkProbe) window.__frameWorkProbe.own += 1;
+          if (window.__frameWorkProbe) {
+            window.__frameWorkProbe.own += 1;
+            window.__frameWorkProbe.ownPending = true;
+          }
           requestAnimationFrame(collect);
         } else resolve();
       };
-      if (window.__frameWorkProbe) window.__frameWorkProbe.own += 1;
+      if (window.__frameWorkProbe) {
+        window.__frameWorkProbe.own += 1;
+        window.__frameWorkProbe.ownPending = true;
+      }
       requestAnimationFrame(collect);
     });
     observer.disconnect();
@@ -124,27 +130,67 @@ function fpsOf(result) {
 // was a single frame naming the probe itself and the filter matched nothing — a
 // counter permanently at zero, which is worse than no counter. Self-counting needs
 // no stack and cannot fail that way.
+//
+// Stacks are still captured, for diagnosis only — never for attribution math. When
+// the counter above fires on WebKit (run 43134037388: 1–2 unattributed frames, see
+// `.specify/bugs/perf-sc018-webkit-phantom-raf/assessment.md`), the failure message
+// now names who registered each unattributed frame instead of a bare integer.
+// JavaScriptCore does not truncate stacks at the eval boundary the way V8 does, so a
+// stack naming `src/scripts/*` proves app work, while a probe-only or `<native>`
+// stack is consistent with the engine routing its own frame through the page wrapper. The sampler
+// flags its own registrations via `ownPending` synchronously before calling rAF, so
+// its stacks never enter the diagnostic list; single-threaded JS makes that flag
+// race-free (nothing runs between the flag and the call). The count arithmetic is
+// unchanged: stacks are evidence attached to a failure, not a filter.
 const APP_FRAME_BUDGET = 0;
+const MAX_CAPTURED_STACKS = 25;
 
 async function armFrameWorkProbe(page) {
-  await page.evaluate(() => {
-    if (window.__frameWorkProbe) return;
-    const state = { armed: false, registrations: 0, own: 0 };
+  await page.evaluate((maxStacks) => {
+    if (window.__frameWorkProbe) {
+      // Re-arm on the same document: counters keep their (pre-existing, errs-to-
+      // ward-fail) accumulation, but captured stacks are per-measurement
+      // diagnostics and must not bleed into the next read's failure message.
+      window.__frameWorkProbe.stacks = [];
+      return;
+    }
+    const state = { armed: false, registrations: 0, own: 0, ownPending: false, stacks: [] };
     window.__frameWorkProbe = state;
     const original = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => {
-      if (state.armed) state.registrations += 1;
+      const ownRegistration = state.ownPending;
+      state.ownPending = false;
+      if (state.armed) {
+        state.registrations += 1;
+        if (!ownRegistration && state.stacks.length < maxStacks) {
+          try {
+            state.stacks.push(String(new Error('rAF registered while probe armed').stack || ''));
+          } catch {
+            state.stacks.push('');
+          }
+        }
+      }
       return original(callback);
     };
-  });
+  }, MAX_CAPTURED_STACKS);
 }
 
 function readFrameWork(page) {
   return page.evaluate(() => {
     const state = window.__frameWorkProbe;
-    if (!state) return { available: false, appFrames: 0, total: 0 };
-    return { available: true, total: state.registrations, appFrames: state.registrations - state.own };
+    if (!state) return { available: false, appFrames: 0, total: 0, stacks: [] };
+    return {
+      available: true,
+      total: state.registrations,
+      appFrames: state.registrations - state.own,
+      stacks: [...new Set(state.stacks.filter(Boolean))],
+    };
   });
+}
+
+function unattributedStacks(frameWork) {
+  if (!frameWork.stacks || frameWork.stacks.length === 0) return '';
+  return `\nUnattributed registration stack(s):\n${frameWork.stacks.join('\n---\n')}`;
 }
 
 // What the compositor actually is, read from the page rather than assumed.
@@ -258,7 +304,7 @@ test('SC-018 runs transitions on the compositor, with no per-frame work from the
   ).toBe(true);
   expect(
     frameWork.appFrames,
-    `the app scheduled ${frameWork.appFrames} animation frame(s) while the transition ran; a CSS transition must be composited, and per-frame work from the app is what makes it stutter on a low-end device`,
+    `the app scheduled ${frameWork.appFrames} animation frame(s) while the transition ran; a CSS transition must be composited, and per-frame work from the app is what makes it stutter on a low-end device${unattributedStacks(frameWork)}`,
   ).toBeLessThanOrEqual(APP_FRAME_BUDGET);
 
   // Recorded, not asserted. On this runner (run 36513728294) the same code read
@@ -363,7 +409,7 @@ test('SC-018 records the fixture-versus-production transition comparison', async
     // diagnostic one.
     expect(
       frameWork.appFrames,
-      `${arm.label}: the app scheduled ${frameWork.appFrames} animation frame(s) while the transition ran; a CSS transition must be composited, and per-frame work from the app is what makes it stutter on a low-end device`,
+      `${arm.label}: the app scheduled ${frameWork.appFrames} animation frame(s) while the transition ran; a CSS transition must be composited, and per-frame work from the app is what makes it stutter on a low-end device${unattributedStacks(frameWork)}`,
     ).toBeLessThanOrEqual(APP_FRAME_BUDGET);
     measured.push({ ...arm, baseline: baseline.fps, transition: fpsOf(result), appFrames: frameWork.appFrames });
   }

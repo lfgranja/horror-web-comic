@@ -357,46 +357,17 @@
    operable. The end card is informational, so it must not swallow clicks
    aimed at the control bar beneath it; only its own action captures them. */
 #end-overlay {
-  /* The end card is informational and must never intercept clicks aimed at the
-     control bar (FR-033). The overlay is `position: fixed`, so it is anchored
-     to the VIEWPORT, while the control bar lives in the scrolling document:
-     on a short viewport the document is taller than the screen, so any scroll
-     can move the bar up into the overlay's band and the card then swallows
-     clicks meant for the navigation controls.
-
-     Anchor the overlay to the control bar's real position instead of the
-     viewport bottom, so the band ends exactly where the bar BEGINS and
-     follows the bar wherever it sits. `--control-bar-top` is the bar's
-     viewport-relative top edge, kept current by showEndOverlay() plus the
-     ResizeObserver and the resize/scroll handlers in player.js. It is
-     published on the shared `.app-shell` ancestor because the overlay is a
-     sibling of #player, not a descendant.
-
-     The card is aligned to the START of the band, not centred: when the band is
-     shorter than the card (a scrolled short viewport) centring would push the
-     card's own action below the band and out of reach, and any bottom padding
-     would shrink the content box and let it hang back over the bar. */
   align-content: start;
   align-items: start;
   justify-items: center;
   grid-template-rows: minmax(0, 1fr);
   top: 0;
-  /* `--control-bar-top` is the control bar's viewport-relative top edge, so the
-     reserved band is exactly the space above it. The subtraction must be
-     expressed in viewport units: a percentage in `bottom` resolves against the
-     containing block, not the viewport, which made the band far taller than
-     intended. Clamped so a bar at (or above) the viewport top degrades to a
-     minimal band instead of a negative one.
-
-     That floor is `max(4.5rem, …)` and not `3rem`, and it can only ever make the
-     band SHORTER, never longer: `bottom` is the distance from the viewport's
-     bottom edge, so the floor wins only when the bar's top edge is already below
-     `100dvh - 4.5rem`, in which case the band ends above the bar regardless. It
-     never reaches the controls. What the floor buys is a band tall enough to hold
-     the card's own action, so the hazard stays one-directional — a band that is
-     too SHORT, never one that overlaps. */
-  bottom: max(4.5rem, calc(100dvh - var(--control-bar-top, 100dvh)));
+  /* Keep the band strictly above the control bar so fixed overlay content can
+     never intercept navigation controls (FR-033). The bar's viewport-relative
+     top edge is published on the shared ancestor by the player. */
+  bottom: max(7.5rem, calc(100dvh - var(--control-bar-top, 100dvh)));
   padding: max(var(--space-4), var(--safe-top)) max(var(--space-4), var(--safe-right)) 0 max(var(--space-4), var(--safe-left));
+  pointer-events: none;
 }
 
 #end-overlay .overlay-card {
@@ -428,18 +399,32 @@
   font-size: 0.85rem;
 }
 
-#end-overlay .overlay-card button {
-  pointer-events: auto;
-  /* Pinned to the bottom of the card's scrollport. The card is the scroll
-     container above, so `sticky` + `bottom: 0` keeps the action inside the
-     PAINTED band however short that band is — the failure the 320x568 run hit,
-     where a 125px band against a 178px card scrolled the button 22px out of
-     reach and the hit test landed on the control bar underneath. An opaque
-     background is required: sticky does not move the box out of the text flow,
-     so scrolled copy would otherwise show through it. */
+#end-overlay .end-actions {
+  display: grid;
+  gap: 0.5rem;
+  /* Pin the action group to the bottom of the card's scrollport so the
+     primary replay control stays inside the painted band on short viewports.
+     The group (not each sibling) is sticky to avoid overlapping controls. */
   position: sticky;
   bottom: 0;
+  z-index: 1;
+  padding-top: 0.35rem;
   background-color: var(--ink-900);
+}
+
+#end-overlay .overlay-card button,
+#end-overlay .overlay-card a {
+  pointer-events: auto;
+}
+
+@media (max-width: 420px) {
+  #end-overlay {
+    bottom: max(7rem, calc(100dvh - var(--control-bar-top, 100dvh)));
+    padding-bottom: max(var(--space-3), var(--safe-bottom));
+  }
+  #end-overlay .overlay-card {
+    max-height: 100%;
+  }
 }
 
 .frame-stage:not([data-image-loading='true'])[data-transition='fade'] .frame-image,
@@ -525,6 +510,42 @@
     font-size: 0.7rem;
   }
 
+  .control-bar {
+    padding: 0.15rem;
+    gap: 0.15rem;
+  }
+
+  .control-group {
+    gap: 0.2rem;
+  }
+
+  .control-button {
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+    font-size: 1.1rem;
+  }
+
+  .audio-toggle {
+    padding-inline: 0.5rem;
+    min-height: 2.4rem;
+    font-size: 0.8rem;
+  }
+
+  .range-control,
+  .select-control {
+    min-height: 2.4rem;
+    padding: 0.15rem 0.35rem;
+    gap: 0.3rem;
+    grid-template-columns: auto minmax(3.5rem, 6rem) auto;
+  }
+
+  .select-control select {
+    font-size: 0.75rem;
+  }
+
+  .range-control input[type='range'] {
+    min-width: 3.5rem;
+  }
   .control-bar {
     padding: 0.2rem;
   }
@@ -733,6 +754,12 @@
   .overlay .primary {
     min-height: 2.75rem;
     min-width: 2.75rem;
+  }
+
+  #continue-silent {
+    background: var(--ink-900);
+    color: var(--mist-100);
+    border-color: var(--line);
   }
 }
 

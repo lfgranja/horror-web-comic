@@ -17,3 +17,15 @@ Thumbs.db
 
 # Speckit generic templates
 .specify/templates/
+.omp/
+
+# Orchestration runtime (ledger de concorrência + worktrees por agente)
+.specify/queue/
+
+# Agent/tooling
+.cursor/
+.claude/
+.aider*
+
+# Telemetry ingest report produced by the telemetry-ingest workflow/local runs
+telemetry-ingest-report.json

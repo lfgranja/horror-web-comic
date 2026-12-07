@@ -40,10 +40,34 @@
 
 ## Phase 4: Convergence
 
-- [ ] T032 Implement `BroadcastChannel('hwc:sensory')` propagation in `src/scripts/storage.js` per FR-004 (partial)
-- [ ] T033 Implement reduced-motion auto-safe and recurring bypass edge cases in `src/scripts/main.js` per FR-003/FR-004 (partial)
-- [ ] T034 Implement atomic <50ms purge without `render()` on toggle in `src/scripts/player.js` per FR-005 (partial)
-- [ ] T035 Implement `#sensory-advisory-badge` 5s auto-hide and audio-state text in `src/scripts/main.js` per FR-013 (partial)
-- [ ] T036 Implement catalog progress bars/badges and Escape close in `#catalog-dialog` per FR-005/FR-014 (partial)
-- [ ] T037 Attenuate memory illusion audio sting to 20% on revisit in `src/scripts/player.js`/`audio.js` per FR-007 (partial)
+- [x] T032 Implement `BroadcastChannel('hwc:sensory')` propagation in `src/scripts/storage.js` per FR-004 (partial)
+- [x] T033 Implement reduced-motion auto-safe and recurring bypass edge cases in `src/scripts/main.js` per FR-003/FR-004 (partial)
+- [x] T034 Implement atomic <50ms purge without `render()` on toggle in `src/scripts/player.js` per FR-005 (partial)
+- [x] T035 Implement `#sensory-advisory-badge` 5s auto-hide and audio-state text in `src/scripts/main.js` per FR-013 (partial)
+- [x] T036 Implement catalog progress bars/badges and Escape close in `#catalog-dialog` per FR-005/FR-014 (partial)
+- [x] T037 Attenuate memory illusion audio sting to 20% on revisit in `src/scripts/player.js`/`audio.js` per FR-007 (partial)
 - [X] T038 Run full `npm run ci` verification gate (verification)
+
+## Phase 5: Convergence
+
+- [x] T039 Add missing unit tests for sensory taxonomy, manifest fields, and storage keys in `tests/unit/` per FR-001/FR-004 (missing)
+- [x] T040 Add missing E2E tests for sensory dialog, catalog, and memory illusion in `tests/e2e/` per SC-001..SC-006 (missing)
+- [x] T041 Complete sensory mode persistence and BroadcastChannel sync across all entry points per FR-004 (partial)
+- [x] T042 Complete sensory dialog gating with reduced-motion/recurring bypass per FR-003 (partial)
+- [x] T043 Complete catalog dialog/navigation with progress bars/badges/Escape per FR-005/FR-014 (partial)
+- [x] T044 Complete memory illusion latch/sessionStorage hydration and 20% sting attenuation per FR-007 (partial)
+- [x] T045 Complete atomic sensory purge without render per FR-005 (partial)
+- [x] T046 Complete badge auto-hide and audio-state text per FR-013 (partial)
+- [x] T047 Verify full `npm run ci` passes with all spec 005 features (verification) — CI run #42825569449 (`dev`, merge #180, 2026-11-10) falhou: `macos-webkit-compositor` passou; `webkit-layout-gate` falhou em `tests/e2e/zz-end-state-coverage.spec.js` (320x568, end-overlay interceptando controles em mobile/desktop-webkit); `gate` falhou em End-to-end browser matrix após preflight/validate/unit/build:images/build verdes (perf/trailers/lighthouse não concluídos). CI run #43020030961 (`dev`, merge #181, 2026-11-11) falhou: matriz E2E com 26 testes falhando em todos os motores; causa raiz (loop cross-tab de escrita sensorial/tema) corrigida em PR #182 (fixes ffa3445/65b6c45/220332e/2fd0be6 — `webkit-layout-gate` green, E2E 1349/1350, `macos-webkit-compositor` green, SC-005 probe attribution). **FECHADA 2026-12-07** (merge de #182 + run verde em `dev`): merge #182 (`ee32e61`) + CI verde integral em `dev` run 47755442361 (https://github.com/lfgranja/horror-web-comic/actions/runs/47755442361), reconfirmado em 47762436404 @`a17058c`.
+
+## Phase 6: Convergence
+
+- [x] T048 CRITICAL: Move sensory dialog gating to before `player.schedule()` in `src/scripts/main.js` per FR-003 (contradicts)
+- [x] T049 HIGH: Add deep equality check for `sensoryAdvisory.descriptors` between `src/data/catalog.json` and each story manifest in `scripts/validate-manifest.mjs` per FR-002 (missing)
+- [x] T050 HIGH: Add fallback key `horror_comic_sensory_mode` in sensory mode resolution in `src/scripts/main.js` and `src/scripts/storage.js` per FR-004 (missing)
+- [x] T051 HIGH: Implement full sensory advisory badge behavior (descriptors from catalog/story, audio state text, 5s auto-hide with fade) in `src/scripts/main.js` per FR-013 (partial)
+- [x] T052 HIGH: Add "Próxima Obra Curada: O Alojamento" link with 600ms audio fade-out and "Ver Catálogo Completo" button to `#end-overlay` in `index.html`/`alojamento.html` and wire handlers per FR-014 (missing)
+- [x] T053 HIGH: Wire sensory dialog button clicks to unlock audio via `audio.unlock()`/gesture handling per FR-003/Q18 (partial)
+- [x] T054 HIGH: Add unit tests for manifest fx/memoryIllusion/sensoryAdvisory fields and storage key partitioning (`hwc.progress:${storyId}`) in `tests/unit/` per FR-001/FR-014 (missing)
+- [x] T055 HIGH: Add E2E tests for catalog navigation/progress/badges/Escape, memory illusion latch/sessionStorage/20% attenuation, atomic purge on toggle without render, badge behavior, end overlay actions, reduced motion/recurring bypass per SC-001..SC-006 (missing)
+- [x] T056 MEDIUM: Validate catalog.json schema against `specs/005-korean-horror-mechanics/contracts/catalog-manifest.schema.json` if present or enforce required fields in `scripts/validate-manifest.mjs` per FR-002 (missing)

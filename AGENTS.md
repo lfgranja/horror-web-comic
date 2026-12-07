@@ -1,149 +1,100 @@
-# AGENTS.md — horror-web-comic
+# Repository Guidelines
 
-## Quick Reference
+## Project Overview
 
-| Command | Purpose |
-|---------|---------|
-| `npm run preflight` | Verify all tools, browsers, deps, env before any work |
-| `npm run validate` | Validate story manifest against schema + check asset refs exist |
-| `npm run report` | Compatibility report for a manifest (schema, refs, assets, light variants, budgets, a11y metadata) |
-| `npm run test:unit` | Run Node unit tests (`node --test tests/unit/*.test.js`) |
-| `npm run build:images` | Generate light variants & verify media (needs ffmpeg) |
-| `npm run build` | Full production build to `dist/` (minify, budgets, copy) |
-| `npm run test:e2e` | Playwright matrix (5 browsers, desktop+mobile) |
-| `npm run test:perf` | FPS + first-frame performance tests (all 5 projects) |
-| `npm run test:perf:webkit` | SC-018 transition ratio on the two WebKit projects; run by the macOS job only |
-| `npm run ci` | Full gate: preflight → validate → test:unit → build:images → build → test:e2e → test:perf |
-| `npm run serve` | Static dev server at `http://127.0.0.1:8080` (python3) |
-| `npm run lhci` | Lighthouse CI audit (needs Chrome/Chromium) |
+Vanilla ES-module cinematic comic player (no backend/framework). A manifest-driven player (`src/data/story.json`, schema v1) loads scenes/frames/images (AVIF/WebP/JPEG + srcset), audio, and transitions. The build pipeline (`esbuild`) bundles JS/CSS, validates asset refs, enforces byte budgets, and copies to `dist/`. The app supports themes, accessibility (reduced motion/announcements), audio with fading/ducking, cross-tab progress sync via BroadcastChannel + `storage` events, and capability-based degradation.
 
-**Required order for CI:** `preflight && validate && test:unit && build:images && build && test:e2e && test:perf`
+## Architecture & Data Flow
 
-A second job, `macos-webkit-compositor`, runs `test:perf:webkit` on `macos-15`. It exists
-because Playwright's WebKit on a Linux runner is the WPE build with no GPU and software-
-composites, so a frame-rate number taken there is a rasterizer fact, not a WebKit one — the
-identical code reads 0.17–0.40 on Linux and 0.80–1.13 on macOS. On macOS, headless WebKit
-creates a real `NSWindow` the window server composites. The spec proves that for itself by
-reading `WEBGL_debug_renderer_info` and failing on a software renderer, so the job cannot
-silently degrade to the number it was added to disprove. It is **$0** — standard runners are
-free for public repositories on every OS.
+### Boot order (`src/scripts/main.js` `boot()`)
+1. `createStorageManager()` → load saved state; apply theme to `document.documentElement` and sync `#theme`
+2. `await loadStory(storyUrl)` → `storage.setStoryId?.(story.id)`; set `globalThis.__bootDebug`
+3. `detectCapabilities()` → `new AccessibilityController()` → `new AudioManager({...})` → `new CinematicPlayer({...})` (DI: `{story, storage, audio, capabilities, a11y}`)
+4. Sync controls from saved state (volume/speed/theme), wire theme changes/listeners, show sensory dialog on first run (non-reduced/non-automated), render catalog dialog, set titles
+5. Subscribe to cross-tab progress: `storage.onProgress(record => player?.adoptProgress?.(record))`
+6. `player.setAudioState(audio.state())`. Test hooks gated by `__CINEMATIC_PRODUCTION__` (stripped from prod bundle).
 
-**SC-018 does not gate on frame rate.** It gates on a counter: how many animation frames the
-app schedules while a transition runs, which is 0 and must stay 0. Frame rate is measured and
-printed on every run as evidence for the real-device certification, because a frame-rate
-assertion on a Linux runner certifies the machine on 2 of 5 projects. A test that wants to
-assert on it must change `zz-ci-budgets.spec.js` first, which fails until someone explains
-the change in the failure message.
+### Data flow
+Manifest → `story-loader.js` (validate via `validateStory`, enforce safe local refs, validate srcset/sizes) → `CinematicPlayer` (frames/picture/transitions/navigation/preload/progress, light-variants) → `AudioManager` (beds/stings/ducking/fades/autoplay gating) → `StorageManager` (persistence/cross-tab sync via BroadcastChannel + localStorage + `storage` events, ordering via monotonic `seq`).
 
-## Architecture
+## Key Directories
 
-- **Vanilla ES modules**, no framework. Entry: `src/scripts/main.js` → boots `CinematicPlayer` + `AudioManager` + `AccessibilityController`.
-- **Manifest-driven:** `src/data/story.json` (schema v1) defines scenes, frames, images (avif/webp/fallback + srcset), audio, transitions.
-- **Player** (`src/scripts/player.js`): state machine (idle/playing/paused/ended), navigation coalescing, reduced-motion/degradation, image loading with fallback, BroadcastChannel sync.
-- **Build** (`scripts/build.mjs`): esbuild bundles JS/CSS, validates all asset refs, enforces `budget.json` limits (initial scene, per-frame, total assets, compressed code), copies to `dist/`.
-- **Preflight** (`scripts/preflight.mjs`): Hard gate — checks Node≥20, npm≥10, Python≥3.10, ffmpeg/ffprobe≥5 (aac, libopus), Playwright browsers launch headless, pinned deps match lockfile, `scripts.ci` chains correctly.
+- `src/scripts/` — Core runtime (`main.js`, `player.js`, `audio.js`, `storage.js`, `story-loader.js`, `capabilities.js`, `a11y.js`, `light-variants.js`, `safe-reference.js`, `sensory-taxonomy.js`)
+- `src/styles/` — `tokens.css`, `base.css`, `player.css`
+- `src/data/` — Manifests/catalog (`story.json`, `catalog.json`, `stories/`)
+- `assets/` — Publishable delivery tree (frames/audio with variants)
+- `media-src/` — Masters (never published), sidecars required
+- `scripts/` — Build/validation/gates (`build.mjs`, `build-images.mjs`, `preflight.mjs`, `validate-manifest.mjs`, `serve-e2e.mjs`, `delivery-fidelity.mjs`, etc.)
+- `tests/unit/` — Node native tests (`node --test`)
+- `tests/e2e/` — Playwright specs (serial execution)
+- `tests/perf/` — Performance budgets
+- `tests/fixtures/` — Manifests/assets/audit samples
+- `docs/` — Delivery/authoring/accessibility docs
+- `specs/` — Feature specs/plans/tasks
 
-## Key Conventions
+## Development Commands
 
-- **All deps pinned exactly** in `package.json` (no ranges). `preflight` fails on drift.
-- **Safe local references only** — no absolute, protocol-relative, or `../` paths in manifest or HTML. Enforced by `isSafeLocalReference` in `story-loader.js` and `build.mjs`.
-- **Light variants** (`-light-*`) generated by `build:images` for images/audio; player auto-switches on `capabilities.shouldDegrade` or `saveData`. The naming convention lives once in `light-variants.js` and is shared by the player, the audio manager, both build scripts and the report — do not re-derive it inline.
-- **Master provenance (003)** — every file under `media-src/` needs a sidecar `media-src/<path>.json` (schema v1.0) with `subject.digest.sha256` matching the master bytes and `review.decision: approve` for integration commits. Commits touching `media-src/` must carry `Authored-With:` and `Reviewed-By:` trailers (enforced by `scripts/ci-trailers.mjs` in CI, fetch-depth: 0). Masters must pass `scripts/svg-sanitize.mjs` if SVG.
-- **Budgets** in `budget.json` are hard limits — build fails if exceeded.
-- **Lighthouse thresholds:** performance≥0.9, a11y≥0.95, CLS≤0.1, LCP≤2500ms.
-- **Test matrix:** 5 projects (mobile-chromium, mobile-webkit, desktop-chromium, desktop-firefox, desktop-webkit).
-- **No `|| true`, `exit 0`, `--force` in `scripts.ci`** — preflight validates this.
+```bash
+npm run preflight        # Host/toolchain gate (run before anything)
+npm run validate         # Manifest schema + asset refs (scripts/validate-manifest.mjs)
+npm run report           # Compatibility report (static)
+npm run build:images     # Generate light variants (needs ffmpeg/ffprobe)
+npm run build            # validate + production build to dist/ (esbuild)
+npm run test:unit        # node --test tests/unit/*.test.js
+npm run test:e2e         # Playwright matrix (serial). Use scripts/serve-e2e.mjs for E2E
+npm run test:perf        # Perf budgets (Chromium)
+npm run test:perf:webkit # Perf on WebKit projects
+npm run ci               # preflight → validate → test:unit → build:images → build → test:e2e → test:perf
+npm run ci:lighthouse    # Lighthouse CI
 
-## Testing
-
-- **Unit:** `tests/unit/*.test.js` (Node native test runner). Run single: `node --test tests/unit/storage.test.js`
-- **E2E:** `tests/e2e/*.spec.js` (Playwright). Run single: `npx playwright test tests/e2e/navigation.spec.js`
-- **Perf:** `tests/perf/*.spec.js` (Playwright). Run single: `npx playwright test tests/perf/first-frame.spec.js`
-- **Fixtures:** `tests/fixtures/` (malformed, incompatible, valid story.json)
-- **Helpers:** `tests/e2e/helpers.js` shared utilities
-
-## Environment Gotchas
-
-- Playwright `webServer` runs `scripts/serve-e2e.mjs`, which implements **HTTP Range**. `python3 -m http.server` does not, and a media element that has to seek then fails to load on WebKit ("unexpected 200 HTTP status code for range request") and Firefox, while Chromium tolerates it. Do not swap the e2e server back.
-- `build:images` + `build` need **ffmpeg/ffprobe** with aac & libopus encoders.
-- Playwright browsers must **launch headless** (preflight verifies; missing system libs = fail).
-- `lhci` needs **Chrome/Chromium** binary (`CHROME_PATH` or install Google Chrome).
-- Run `npx playwright install --with-deps chromium firefox webkit` after `npm ci`.
-- **The e2e suite needs an audio output, but not a real one.** Firefox does not tolerate a
-  missing output device: it raises `OnMediaSinkAudioError`, the element's `error` event
-  reaches `AudioManager.handleMediaFailure`, and the track is latched as failed for the
-  session. Chromium and WebKit degrade silently, which makes it look engine-specific. CI
-  installs PulseAudio and loads a `module-null-sink` for this (see the *Provide a null
-  audio sink* step in `ci.yml`); to run the matrix locally, install `pulseaudio
-  pulseaudio-utils`, run `pulseaudio --start --exit-idle-time=-1 --load="module-null-sink
-  sink_name=ci_null"`, and `pactl set-default-sink ci_null`. There is no Firefox pref for
-  it: `media.cubeb.force_null_context` forces the failure on purpose, and
-  `force_mock_context` only compiles under `ENABLE_TESTS`.
-- **Fedora hosts cannot run webkit locally.** Playwright's dependency installer is Debian/Ubuntu-only, and the pinned webkit build links against ICU 74 while Fedora 44 ships ICU 77, so `npx playwright install-deps` cannot close the gap. `npm run preflight` therefore always fails the `browser-launch` check here — that check is **CI-enforced** on `ubuntu-latest`. Locally the bar is the other 14 preflight checks plus `npx playwright test tests/e2e --project=mobile-chromium --project=desktop-chromium --project=desktop-firefox`, which covers 3 of the 5 matrix projects. Chromium and Firefox do launch.
-
-## File Layout
-
-```
-index.html                 # Shell, controls, overlays, a11y regions
-src/data/story.json        # Narrative manifest (schema v1)
-media-src/                 # Master sources; never published
-  frames/                  # Frame masters (*.svg|png|jpe?g) read by build:images
-  audio/                   # Audio masters (*.wav) read by build:images
-assets/                    # Publishable tree; manifest-referenced, delivery-encoded only
-src/scripts/
-  main.js                  # Boot: storage → story → capabilities → a11y → audio → player
-  player.js                # CinematicPlayer class (state, nav, render, transitions, preload)
-  audio.js                 # AudioManager (scene/frame tracks, autoplay policy, sync)
-  story-loader.js          # fetch + strict validation (schema + custom rules)
-  light-variants.js        # single source of the -light-* naming convention (images + audio)
-  storage.js               # localStorage + BroadcastChannel progress sync
-  capabilities.js          # detect: reducedMotion, slowConnection, saveData, shouldDegrade
-  a11y.js                  # AccessibilityController (announce, focus, live regions)
-src/styles/
-  tokens.css               # Design tokens (colors, spacing, type, motion)
-  base.css                 # Reset, layout, responsive
-  player.css               # Player-specific styles
-scripts/
-  preflight.mjs            # Environment + toolchain gate (run before everything; includes librsvg host check)
-  validate-manifest.mjs    # Schema + reference integrity
-  compatibility-report.mjs # Manifest compatibility report (static, no build/browser)
-  build-images.mjs         # Generate light variants via sharp/ffmpeg; integrates svg-sanitize, sidecar, delivery-fidelity, atomic-write gates
-  build.mjs                # Production build (esbuild, budgets, copy, rewrite refs)
-  svg-sanitize.mjs         # Fail-closed SVG sanitizer (allow-list; vectorcraft vocabulary)
-  sidecar.mjs              # Provenance sidecar validation (SHA-256, staleness, orphan detection)
-  delivery-fidelity.mjs    # SSIM/PSNR delivery fidelity gate (standard fail-fast, light warn-only)
-  atomic-write.mjs         # Atomic file write (temp + rename, same dir)
-  ci-trailers.mjs          # CI-only trailer/sidecar enforcement for commits touching media-src/
-docs/
-  delivery.md              # Browser matrix, media formats, delivery budgets
-  authoring.md             # ArtCraft authoring workflow, tools, "testada-com" version, Tier A checklist
-  authoring-accessibility.md # F20 story-metadata rule (alt/description/durationMs)
-  briefs/                  # Professional authoring briefs for master frames (frame-01..04)
-  monetization/            # Commercial documentation; no landing page lives in this repo
-specs/001-cinematic-player/  # Spec, plan, contracts, research, checklists
-specs/003-artcraft-local-authoring/ # ArtCraft authoring: svg-sanitize, sidecar, fidelity, trailers, briefs
-tests/
-  unit/                    # Node native tests
-  e2e/                     # Playwright user flows
-  perf/                    # Playwright perf budgets
-  fixtures/                # Test manifests
+# Governance gates (GitHub Actions: sdd-gate.yml, policy-drift.yml, telemetry-ingest.yml)
+python3 scripts/ci/sdd-gate.py                                  # R4/R7 chain gate vs docs/governance/sdd-chain-baseline.json
+python3 scripts/ci/check_policy_drift.py docs/governance/hub-policy-manifest.json docs/governance/satellite-manifest.json
+python3 scripts/telemetry/validate_telemetry.py docs/telemetry/execution-record.jsonl --strict-redaction
+python3 scripts/telemetry/ingest_telemetry.py telemetry-ingest-report.json docs/telemetry/execution-record.jsonl
+node --test tests/unit/sdd-gate.test.js                         # regression suite for the SDD gate + escalation registry checks
+npm run serve            # python3 -m http.server 8080 (dev only; use scripts/serve-e2e.mjs for E2E)
 ```
 
-## Common Tasks
+Examples:
+- `node --test tests/unit/storage.test.js`
+- `npx playwright test tests/e2e/playback.spec.js --project=mobile-chromium`
 
-**Add a frame:** Edit `src/data/story.json` (follow schema), add the master image to `media-src/frames/`, run `npm run validate && npm run build:images && npm run build`. Never put masters or uncompressed sources in `assets/` — it is the publishable tree and the build rejects unreferenced or WAV files there.
+## Code Conventions & Common Patterns
 
-**Change budgets:** Edit `budget.json`, then `npm run build` to verify.
+- **Modules**: Vanilla ES modules (`"type": "module"`), no framework. DI-style constructors take explicit deps (`{story, storage, audio, capabilities, a11y}`).
+- **Classes/Managers**: `StorageManager` (persistence, cross-tab sync via BroadcastChannel + `storage` events, schema versioning, monotonic `seq`), `AudioManager` (state machine, fades/ducking/autoplay probe), `CinematicPlayer` (navigation/transitions/preload/progress), `AccessibilityController` (debounced announcements).
+- **Validation/Safety**: Strict schema validation in `story-loader.js` (`validateStory`), local-safe refs via `safe-reference.js` (`isSafeLocalReference`), SVG sanitization, sidecars required.
+- **Capability-driven**: `detectCapabilities()`/`watchCapabilities()` drive `imageVariant`/`audioVariant` and degradation/reduced-motion behavior.
+- **State/Sync**: `hwc.*` localStorage keys, progress ordering by `(updatedAt, seq, tabId)`, cross-tab reconciliation, schema mismatch wipes storage.
+- **Build gating**: Production bundle detection gates `?story=` override and test hooks (`__cinematicPlayer`/`__audioManager`/etc.) via `__CINEMATIC_PRODUCTION__`.
+- **Testing**: `node:test` + `assert/strict` + `fast-check` property-based tests; E2E serial (`workers: 1`) to avoid cross-context leakage.
 
-**Debug preflight failure:** Run `npm run preflight` — output shows exact check + remedy.
+## Important Files
 
-**Skip Lighthouse in CI:** Use `npm run ci` (excludes lhci). Run `npm run ci:lighthouse` separately.
+- **Entry/UI**: `src/scripts/main.js`, `index.html`, `alojamento.html`
+- **Core runtime**: `src/scripts/player.js`, `src/scripts/audio.js`, `src/scripts/storage.js`, `src/scripts/story-loader.js`, `src/scripts/capabilities.js`, `src/scripts/a11y.js`, `src/scripts/light-variants.js`, `src/scripts/safe-reference.js`
+- **Manifests/contracts**: `src/data/story.json`, `src/data/catalog.json`, `specs/001-cinematic-player/contracts/story-manifest.schema.json`
+- **Styles**: `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/player.css`
+- **Config**: `package.json`, `playwright.config.js`, `budget.json`, `lighthouserc.json`
+- **Build/gates**: `scripts/build.mjs`, `scripts/build-images.mjs`, `scripts/preflight.mjs`, `scripts/validate-manifest.mjs`, `scripts/serve-e2e.mjs`
 
-**Update Playwright browsers:** `npx playwright install --with-deps chromium firefox webkit` then `npm run preflight`.
+## Runtime/Tooling Preferences
 
-## Do Not
+- **Node.js ≥20.0.0**, npm ≥10.0.0 (pinned). Use `npm ci`. No Bun/Deno.
+- **Python 3 ≥3.10** for dev server; Playwright webServer uses `scripts/serve-e2e.mjs` (range-capable).
+- **ffmpeg/ffprobe ≥5** with `aac` + `libopus` encoders (required for `build:images`/build).
+- **tesseract ≥4** (E2E OCR/content audits).
+- **Playwright browsers**: chromium, firefox, webkit (install via `npx playwright install --with-deps`).
+- **Chrome/Chromium** for Lighthouse (`CHROME_PATH`).
+- **Firefox** needs a real audio output device (PulseAudio null sink in CI).
+- **WebKit** may have issues locally on some distros; CI uses ubuntu-latest.
 
-- Use semver ranges in `package.json` — preflight will fail.
-- Add external URLs to manifest or HTML — build validates and rejects.
-- Mask failures in `scripts.ci` with `|| true` or similar — preflight validates the chain.
-- Commit without `npm run preflight` passing locally.
+## Testing & QA
+
+- **Unit**: `npm run test:unit` via `node --test tests/unit/*.test.js`. Given-when-then naming, property-based tests where appropriate.
+- **E2E**: `npm run test:e2e` (Playwright, 5 projects: `mobile-chromium`, `mobile-webkit`, `desktop-chromium`, `desktop-firefox`, `desktop-webkit`). **Serial** (`workers: 1`). Must use `scripts/serve-e2e.mjs` (range-capable).
+- **Perf**: `npm run test:perf` (Chromium-only). `npm run test:perf:webkit` for WebKit compositor validation.
+- **Lighthouse**: `npm run ci:lighthouse` (perf ≥0.9, a11y ≥0.95, CLS ≤0.1, LCP ≤2500ms).
+- **CI gates**: `preflight && validate && test:unit && build:images && build && test:e2e && test:perf` enforced.
+- **Gotchas**: E2E server must be range-capable (`scripts/serve-e2e.mjs`), Firefox needs audio sink, `tests/e2e/zz-boot-manifest.spec.js` requires `npm run build` first.
