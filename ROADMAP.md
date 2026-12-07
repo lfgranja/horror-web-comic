@@ -4,7 +4,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado pela met
 
 > **Atualizado em:** 2026-12-07 (drenagem autônoma completa; histórico 2026-11-12 preservado abaixo).
 > **Branch defaults:** `dev` (`origin/dev` @ `dc39b95`).
-> **Verificado em 2026-12-07:** CI push em `dev` **verde** nos runs 47755442361 (@`ee32e61`) e 47762436404 (@`a17058c`) — `gate` (preflight→validate→unit→build:images→build→E2E matriz→perf→trailers→lighthouse), `webkit-layout-gate`, `macos-webkit-compositor`, `sdd-gate`, `policy-drift`, `telemetry-ingest` todos SUCCESS. `test:unit` local 249/249 na branch lhci; roteiros locais executados por PR (ver `## Issues addressed` de cada PR mesclado).
+> **Verificado em 2026-12-07:** CI push em `dev` **verde** nos runs 47755442361 (@`ee32e61`) e 47762436404 (@`a17058c`) — workflow `ci` com jobs `gate` (preflight→validate→unit→build:images→build→E2E matriz→perf→trailers→lighthouse), `webkit-layout-gate`, `macos-webkit-compositor` SUCCESS; workflows irmãos `SDD Gate`/`Policy Drift`/`Telemetry` SUCCESS nos seus runs do mesmo push (ex.: 47762436378). `test:unit` local 249/249 na branch lhci; roteiros locais executados por PR (ver `## Issues addressed` de cada PR mesclado).
 > **PRs mesclados 2026-12-07:** #182, #189, #183 (com correções deblocker ACR em `e51d817`), #186, #188, #190 (#187 fechado como substituído por #190). **Nenhum PR aberto para `dev`** ao fim do ciclo; pendente deliberado: `dev → main` escalado ao SWE.
 > **Bugs:** 31 completos + `perf-sc018-webkit-phantom-raf` (assess→fix→test, PR #189) = 32 diretórios com tríade completa.
 
@@ -13,7 +13,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado pela met
 | Área | Estado | Evidência |
 |---|---|---|
 | Produto / runtime | vanilla, estático, sem backend | `index.html`/`alojamento.html`, `src/scripts/*` |
-| Especificações | 001 **195/228**, 002 **26/26** (R4 **rebaixado** 2026-11-12), 003 **68/68**, 004 **63/63**, 005 **55/56** (T047 aberta) | `specs/*/tasks.md` |
+| Especificações | 001 **195/228**, 002 **26/26** (R4 **rebaixado** 2026-11-12), 003 **68/68**, 004 **63/63**, 005 **56/56** (T047 fechada 2026-12-07) | `specs/*/tasks.md` |
 | CI em `dev` | **verde** (2026-12-07): runs 47755442361 e 47762436404 SUCCESS integrais. (Histórico: vermelho em nov/2026 por loops cross-tab, corrigido no PR #182.) | https://github.com/lfgranja/horror-web-comic/actions/runs/47755442361 |
 | PRs do ciclo 2026-12-07 | #182, #189, #183, #186, #188, #190 **mesclados**; #187 fechado como substituído (#190). Nenhum PR aberto para `dev` | https://github.com/lfgranja/horror-web-comic/pulls |
 | Governança MDMV (PR #183) | Gate SDD R4/R7 endurecido (+9 testes); telemetria `--strict-redaction`; 025 exceção explícita; CODEOWNERS completo; registros honestos (002) | PR #183 |
@@ -26,7 +26,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado pela met
 | Lacuna | Observação | Dono |
 |---|---|---|
 | **Spec 001** (195/228) | 33 tarefas abertas: usabilidade n≥10, WCAG AAA manual/AT real, matriz browser/orientação/dispositivo, SC-018 com aparelho real, registros | Humano + evidência automatizada parcial |
-| **Spec 005 T047** | Verificar `npm run ci` verde integralmente (pós-merge de #182/#183) | Automação (CI) |
+| **Spec 005 T047** | ~~Verificar `npm run ci` verde integralmente~~ **FEITO** — run 47755442361 SUCCESS em `dev` | Automação (CI) concluído |
 | **Spec 005 validate** | Promoção de R4 condicionada após CI verde; R7 ao final | Humano (release) |
 | **Spec 002 validate** | Promoção de R4 somente após evidência E2E verde sustentada (rebaixada 2026-11-12) | Automação (CI + review humano) |
 | **Spec 004 / a11y** | Cobertura automatizada atual (axe-core) cobre subconjunto; complementar com AT manual | Humano |
@@ -36,7 +36,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado pela met
 | Lacuna | Observação | Referências |
 |---|---|---|
 | **Runner WebKit** | Fedora local bloqueado por ABI libjpeg (pré-existente); WebKit gilt através de CI (Linux WPE + macos-15) | `AGENTS.md`, `docs/delivery.md` |
-| **Lighthouse** | Não concluído sob a cadeia falha atual; depende de E2E verde | `.lighthouserc.json` |
+| **Lighthouse** | Verde dentro do job `gate` (etapa `ci:lighthouse` após E2E) nos runs 47755442361/47762436404 | `.lighthouserc.json` |
 | **Governança MDMV** | Camada adotada (PRs #182/#183); **enforcement** (required checks) **não configurado** (decisão/admin) — ver ESC-HWC-20261111-004 | `docs/governance/satellite-adoption-checklist.md` |
 | **policy 025** | Não adotada (exceção explícita auditável no satellite-manifest) | `docs/governance/satellite-manifest.json` |
 

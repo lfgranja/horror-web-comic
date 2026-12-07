@@ -3,7 +3,7 @@
 - **Slug**: webkit-layout-gate-end-overlay-intercept-41390164478
 - **Updated**: 2026-11-12
 - **Assessment**: ./assessment.md
-- **Status**: applied (local fix/hardening; awaiting merge autorizado de PR #182 + run verde em `dev`)
+- **Status**: applied + verified (PR #182 mesclado 2026-12-07, merge `ee32e61`; CI verde integral em `dev` run 47755442361 — ver test.md)
 
 ## Summary
 

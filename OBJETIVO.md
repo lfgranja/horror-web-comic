@@ -31,8 +31,8 @@ O projeto está “pronto” quando, **simultaneamente**:
 ### Fluxo Speckit (verificado 2026-11-12)
 
 - **Constituição:** `.specify/memory/constitution.md` v2.1.0.
-- **Specs:** `001-cinematic-player` **195/228**, 33 abertas; `002-theme-switcher` **26/26** (R4 **rebaixado** para CONDITIONAL/NOT APPROVED em 2026-11-12 porque seus próprios E2E estavam vermelhos — PR #183); `003-artcraft` **68/68** (+ attestations); `004-wcag-aaa-audit-pipeline` **63/63**; `005-korean-horror-mechanics` **55/56** — **T047** aberta até evidência verde de CI.
-- **Bugs (`.specify/bugs/`, 31 diretórios):** **31/31** completos com `assessment.md` + `fix.md` + `test.md` após o registro dos dois casos WebKit 320x568 (2026-11-11, status `pending` → registrar verificação verde com a execução real).
+- **Specs:** `001-cinematic-player` **195/228**, 33 abertas; `002-theme-switcher` **26/26** (R4 **rebaixado** para CONDITIONAL/NOT APPROVED em 2026-11-12 porque seus próprios E2E estavam vermelhos — PR #183); `003-artcraft` **68/68** (+ attestations); `004-wcag-aaa-audit-pipeline` **63/63**; `005-korean-horror-mechanics` **56/56** — **T047 fechada em 2026-12-07** com CI verde em `dev` (run 47755442361).
+- **Bugs (`.specify/bugs/`, 32 diretórios):** completos com `assessment.md` + `fix.md` + `test.md`; os dois casos WebKit 320x568 foram marcados `verified` em 2026-12-07 com os runs verdes em `dev`, e `perf-sc018-webkit-phantom-raf` foi registrado pelo PR #189.
 
 ## O que ainda falta
 
