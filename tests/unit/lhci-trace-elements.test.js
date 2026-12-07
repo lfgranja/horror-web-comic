@@ -27,13 +27,38 @@ test('the installed trace engine reads both frame reporter names', () => {
   const handler = path.join(root, SCREENSHOTS_HANDLER);
   assert.ok(fs.existsSync(handler), `${SCREENSHOTS_HANDLER} must be installed`);
   const source = fs.readFileSync(handler, 'utf8');
-  assert.match(
-    source,
-    /frame_reporter' in args/,
-    'the screenshots handler must accept both frame_reporter and chrome_frame_reporter; ' +
-    'without the guard, a Chrome that renamed the event makes every RootCauses-dependent audit error out'
+  // Two engine generations satisfy the intent:
+  //  - pre-refactor (trace_engine < 0.0.53, Lighthouse < 13.6): the handler reads
+  //    the reporter with the `'frame_reporter' in args ? … : args.chrome_frame_reporter`
+  //    guard and consumes `frame_sequence`. The buggy intermediate releases had
+  //    neither name guarded, which is what this pin exists to catch.
+  //  - refactored (trace_engine 0.0.67 as resolved in the lockfile for
+  //    @lhci/cli 0.16.1 / Lighthouse 13.6.0): the frame_reporter path was
+  //    removed upstream and screenshots flow through typed event discriminators
+  //    (`isScreenshot` / modern screenshot events). Presence of the new path is
+  //    NOT sufficient — a handler could carry the discriminators and still keep
+  //    an unguarded `chrome_frame_reporter.frame_sequence` dereference (ACR
+  //    PR #190 counterexample) — so this branch also asserts the vulnerable
+  //    consumption is absent from the handler. The behavioral pin below (a real
+  //    report's LCP-element audit must not be in an error state) remains the
+  //    ground truth for both generations.
+  const legacyGuard =
+    /'frame_reporter' in args/.test(source) &&
+    /chrome_frame_reporter/.test(source) &&
+    /frame_sequence/.test(source);
+  const refactored =
+    /isScreenshot\(/.test(source) &&
+    /modernScreenshotEvents/.test(source) &&
+    !/chrome_frame_reporter/.test(source) &&
+    !/frame_sequence/.test(source);
+  assert.ok(
+    legacyGuard || refactored,
+    'the screenshots handler must handle the frame reporter rename: either the ' +
+    'frame_reporter/chrome_frame_reporter guard (pre-refactor engines) or the typed ' +
+    'isScreenshot discriminator path with no chrome_frame_reporter/frame_sequence ' +
+    'consumption remaining (trace_engine 0.0.67 generation); a handler with neither ' +
+    '(or with an unguarded dereference) makes every RootCauses-dependent audit error out'
   );
-  assert.match(source, /frame_sequence/, 'the handler must still read frame_sequence');
 });
 
 test('@lhci/cli resolves to a Lighthouse that carries the fix', () => {
