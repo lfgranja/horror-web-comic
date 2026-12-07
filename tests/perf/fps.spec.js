@@ -143,9 +143,11 @@ function fpsOf(result) {
 // registrations whose first caller frame is the audio fade `tick` are counted
 // separately (`audioFrames`, annotated) and excluded from `appFrames`; every
 // other unattributed registration still counts in full. The classification
-// reads only the first caller frame (stack line 2, below the wrapper), so a
-// transition-originated registration deeper in whose stack an audio frame
-// appears cannot be misclassified. On engines that truncate stacks at the
+// reads only the first caller frame (below the wrapper, after stripping the
+// optional V8 header line that JSC stacks lack), so a transition-originated
+// registration deeper in whose stack an audio frame appears cannot be
+// misclassified, and fadeIn/fadeOut kick frames classify with their ticks.
+// On engines that truncate stacks at the
 // eval boundary (V8) audio ticks simply fail to match and count as app
 // frames — the safe direction: the gate can false-fail there, never
 // false-pass. JavaScriptCore does not truncate stacks at the eval boundary
@@ -181,12 +183,22 @@ async function armFrameWorkProbe(page) {
           try {
             stack = String(new Error('rAF registered while probe armed').stack || '');
           } catch {}
-          // First caller frame is stack line 2 (line 0 = message, line 1 =
-          // this wrapper). Only the audio fade tick is classified out of
-          // appFrames; everything else unattributed is captured (capped)
-          // for the failure message and counted in full.
-          const callerFrame = stack.split('\n')[2] || '';
-          if (callerFrame.includes('tick') && callerFrame.includes('audio.js:')) {
+          // First caller frame: stack line 2 on V8 (line 0 = message,
+          // line 1 = this wrapper), but JavaScriptCore stacks have no
+          // header line — the wrapper frame is line 0 and the caller is
+          // line 1. Strip the optional V8 header (a first line that is
+          // neither an `at …` frame nor contains `@`), then read the frame
+          // below the wrapper. Only audio fade frames classify out of
+          // appFrames: the ramp `tick` re-registrations AND the initial
+          // `requestAnimationFrame(tick)` calls in fadeIn/fadeOut (kick
+          // frames contain fadeIn/fadeOut, not tick). Everything else
+          // unattributed is captured (capped) for the failure message and
+          // counted in full.
+          const stackLines = stack.split('\n');
+          const headerOffset = stackLines.length && !stackLines[0].includes('@') && !/^\s*at\s/.test(stackLines[0]) ? 1 : 0;
+          const callerFrame = stackLines[headerOffset + 1] || '';
+          const isAudioFadeFrame = callerFrame.includes('audio.js:') && (/(^|[^A-Za-z])tick([^A-Za-z]|$)/.test(callerFrame) || callerFrame.includes('fadeIn') || callerFrame.includes('fadeOut'));
+          if (isAudioFadeFrame) {
             state.audioFade += 1;
           } else if (state.stacks.length < maxStacks) {
             state.stacks.push(stack);
