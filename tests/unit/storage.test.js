@@ -849,6 +849,132 @@ test('a sensory BroadcastChannel message applies locally without writing in shar
   }
 });
 
+test('receiveProgress persists the record when the shared store does not hold it yet (degraded origin)', () => {
+  // The origin normally persists before broadcasting, so adoption writes
+  // nothing (covered above). A degraded origin never reached shared
+  // storage — the receiver must persist then, or the adoption would not
+  // survive a reload in this tab either.
+  const writes = [];
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.progress', JSON.stringify({ frameId: 'frame-01', updatedAt: '2026-09-23T12:00:00.000Z', seq: 1, tabId: 'tab-a' })]
+  ]);
+  const fake = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes.push([key, value]);
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  };
+  const storage = new StorageManager(fake);
+  const received = [];
+  storage.onProgress((record) => received.push(record.frameId));
+
+  storage.receiveProgress({ frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' });
+
+  assert.deepEqual(received, ['frame-02']);
+  assert.equal(writes.filter(([key]) => key === 'hwc.progress').length, 1);
+  const reloaded = new StorageManager(fake);
+  assert.equal(reloaded.load().lastFrameId, 'frame-02');
+  reloaded.dispose();
+  storage.dispose();
+});
+
+test('receiveProgress does not re-notify an identical record', () => {
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.progress', JSON.stringify({ frameId: 'frame-01', updatedAt: '2026-09-23T12:00:00.000Z', seq: 1, tabId: 'tab-a' })]
+  ]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  });
+  const received = [];
+  storage.onProgress((record) => received.push(record.frameId));
+  const record = { frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' };
+
+  storage.receiveProgress(record);
+  storage.receiveProgress(record);
+  storage.receiveProgress({ ...record });
+
+  assert.deepEqual(received, ['frame-02']);
+  storage.dispose();
+});
+
+test('a progress adoption before setStoryId survives first assignment in degraded mode, and story switch still resets', () => {
+  const storage = new StorageManager(null);
+  storage.receiveProgress({ frameId: 'frame-09', updatedAt: '2026-09-23T12:00:03.000Z', seq: 4, tabId: 'tab-b' });
+
+  storage.setStoryId('story-x');
+  assert.equal(storage.load().lastFrameId, 'frame-09');
+  assert.equal(JSON.parse(storage.get('hwc.progress:story-x')).frameId, 'frame-09');
+
+  storage.setStoryId('story-y');
+  assert.equal(storage.load().lastFrameId, null);
+  storage.dispose();
+});
+
+test('theme and sensory BroadcastChannel receipts persist only when the shared store lacks the value', () => {
+  const originalChannel = globalThis.BroadcastChannel;
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  class TestChannel {
+    constructor(name) {
+      this.name = name;
+      this.listeners = new Set();
+    }
+    addEventListener(type, listener) {
+      if (type === 'message') this.listeners.add(listener);
+    }
+    postMessage() {}
+    close() { this.closed = true; }
+  }
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: TestChannel });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+
+  try {
+    const writes = [];
+    const values = new Map([
+      ['hwc.schemaVersion', '1'],
+      ['hwc.theme', 'cinema'],
+      ['hwc.sensoryMode', 'safe-accessible']
+    ]);
+    const storage = new StorageManager({
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => {
+        writes.push([key, value]);
+        values.set(key, value);
+      },
+      removeItem: (key) => values.delete(key)
+    });
+
+    // Origin degraded: shared store still holds the old values on receipt.
+    storage.themeChannelMessageHandler({ data: { theme: 'noir' } });
+    storage.sensoryChannelMessageHandler({ data: { mode: 'immersive-fx' } });
+
+    assert.equal(storage.load().theme, 'noir');
+    assert.equal(storage.getSensoryMode(), 'immersive-fx');
+    assert.deepEqual(
+      writes.filter(([key]) => key === 'hwc.theme' || key === 'hwc.sensoryMode').sort(),
+      [['hwc.sensoryMode', 'immersive-fx'], ['hwc.theme', 'noir']]
+    );
+
+    // Second identical receipt: store already holds both — no more writes.
+    storage.themeChannelMessageHandler({ data: { theme: 'noir' } });
+    storage.sensoryChannelMessageHandler({ data: { mode: 'immersive-fx' } });
+    assert.equal(writes.filter(([key]) => key === 'hwc.theme' || key === 'hwc.sensoryMode').length, 2);
+    storage.dispose();
+  } finally {
+    if (originalChannel) Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: originalChannel });
+    else delete globalThis.BroadcastChannel;
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
+    else delete globalThis.window;
+  }
+});
+
 test('onTheme receives changes via storage event when BroadcastChannel is unavailable', () => {
   const originalChannel = globalThis.BroadcastChannel;
   const originalAddEventListener = globalThis.addEventListener;
