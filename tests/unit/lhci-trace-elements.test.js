@@ -32,11 +32,14 @@ test('the installed trace engine reads both frame reporter names', () => {
   //    the reporter with the `'frame_reporter' in args ? … : args.chrome_frame_reporter`
   //    guard and consumes `frame_sequence`. The buggy intermediate releases had
   //    neither name guarded, which is what this pin exists to catch.
-  //  - refactored (trace_engine 0.0.53+, shipped by @lhci/cli 0.16.1): the
-  //    frame_reporter path was removed upstream (the string no longer appears in
-  //    any handler) and screenshots flow through typed event discriminators
-  //    (`isScreenshot` / modern screenshot events), so the rename failure mode
-  //    cannot recur through that code path. The behavioral pin below (a real
+  //  - refactored (trace_engine 0.0.67 as resolved in the lockfile for
+  //    @lhci/cli 0.16.1 / Lighthouse 13.6.0): the frame_reporter path was
+  //    removed upstream and screenshots flow through typed event discriminators
+  //    (`isScreenshot` / modern screenshot events). Presence of the new path is
+  //    NOT sufficient — a handler could carry the discriminators and still keep
+  //    an unguarded `chrome_frame_reporter.frame_sequence` dereference (ACR
+  //    PR #190 counterexample) — so this branch also asserts the vulnerable
+  //    consumption is absent from the handler. The behavioral pin below (a real
   //    report's LCP-element audit must not be in an error state) remains the
   //    ground truth for both generations.
   const legacyGuard =
@@ -44,13 +47,17 @@ test('the installed trace engine reads both frame reporter names', () => {
     /chrome_frame_reporter/.test(source) &&
     /frame_sequence/.test(source);
   const refactored =
-    /isScreenshot\(/.test(source) && /modernScreenshotEvents/.test(source);
+    /isScreenshot\(/.test(source) &&
+    /modernScreenshotEvents/.test(source) &&
+    !/chrome_frame_reporter/.test(source) &&
+    !/frame_sequence/.test(source);
   assert.ok(
     legacyGuard || refactored,
     'the screenshots handler must handle the frame reporter rename: either the ' +
     'frame_reporter/chrome_frame_reporter guard (pre-refactor engines) or the typed ' +
-    'isScreenshot discriminator path (trace_engine >= 0.0.53); without either, a Chrome ' +
-    'that renamed the event makes every RootCauses-dependent audit error out'
+    'isScreenshot discriminator path with no chrome_frame_reporter/frame_sequence ' +
+    'consumption remaining (trace_engine 0.0.67 generation); a handler with neither ' +
+    '(or with an unguarded dereference) makes every RootCauses-dependent audit error out'
   );
 });
 
