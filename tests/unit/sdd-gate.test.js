@@ -211,6 +211,20 @@ test('policy drift fails when a required file is listed but missing on disk (ACR
   assert.equal(present.status, 0, `${present.stdout}\n${present.stderr}`);
 });
 
+test('malformed JSON inside orchestration worktrees does not false-RED the gate', (t) => {
+  // Regression: per-agent worktrees live under .specify/queue/worktrees/<slug>/
+  // as nested checkouts. Their intentionally-malformed fixtures used to fail
+  // the host tree's JSON scan. The queue is runtime, not the tree being gated.
+  const { root, gate } = withFixture(t, { validate: APPROVED, release: RELEASED });
+  const nested = join(root, '.specify', 'queue', 'worktrees', 'agent-x', 'tests', 'fixtures');
+  mkdirSync(nested, { recursive: true });
+  writeFileSync(join(nested, 'malformed.json'), '{not json');
+  writeFileSync(join(nested, 'broken.yaml'), 'a: [unclosed');
+  const { code, out } = run({ root, gate });
+  assert.equal(code, 0, out);
+  assert.match(out, /sdd-gate: PASS/);
+});
+
 test('released despite block passes with explicit baseline waiver', (t) => {
   const root = withFixture(t, {
     validate: NOT_APPROVED,
