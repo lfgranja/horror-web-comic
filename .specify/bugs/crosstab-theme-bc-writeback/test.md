@@ -2,7 +2,7 @@
 
 - **Slug**: crosstab-theme-bc-writeback
 - **Assessment**: ./assessment.md · **Fix**: ./fix.md
-- **Result**: verified-locally; remote `gate` on PR head pending at commit time (see evidence.md)
+- **Result**: verified (2026-12-07) — local unit 254/254 + E2E 32/32; remote `gate` SUCCESS on PR head `8818152` (run 47812355474) before merge `6ecb380`
 
 ## Checks performed
 
@@ -12,7 +12,7 @@
 | Full unit suite | `npm run test:unit` | 254/254 pass | After `npm ci` aligned main-checkout node_modules to merged pins (preflight installed-versions) |
 | Manifests | `npm run validate` | pass | Sanity (no manifest changes) |
 | Targeted E2E | sync + theme-switcher + theme-persistence × desktop-chromium/desktop-firefox | **32/32 pass** | First run exposed stale Playwright browser cache (firefox-1572 missing after #186 bump to 1.65.1) — env fix via `npx playwright install firefox`, then green; not a code failure |
-| Remote CI `gate` | PR head | pending at commit | Updated in evidence.md after the run |
+| Remote CI `gate` | PR head `8818152` | **SUCCESS** (run 47812355474) | Full chain incl. E2E matrix + lighthouse |
 
 ## Residual risks
 
