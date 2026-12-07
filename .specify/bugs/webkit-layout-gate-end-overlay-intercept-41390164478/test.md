@@ -4,7 +4,7 @@
 - **Tested**: 2026-11-12 (local Chromium/Firefox + CI PR #182 — ver abaixo)
 - **Assessment**: ./assessment.md
 - **Fix**: ./fix.md
-- **Result**: pending (merge autorizado de #182 + run verde em `dev` pendentes; CI #43134037388 (`ubuntu-24.04`) teve `webkit-layout-gate` **success** e E2E **1349/1350** (única falha: SC-005 phantom rAF, corrigida em `2fd0be6`); #43140031261 com `webkit-layout-gate` **success** e `macos-webkit-compositor` **success**, `gate` E2E pendente de notificação)
+- **Result**: verified (2026-12-07) — PR #182 mesclado (`ee32e61`); CI verde integral em `dev`: run 47755442361 (@`ee32e61`, https://github.com/lfgranja/horror-web-comic/actions/runs/47755442361) e 47762436404 (@`a17058c`), com `webkit-layout-gate` SUCCESS nos dois. Evidência histórica pré-fix preservada no corpo abaixo.
 
 ## Summary
 
