@@ -737,6 +737,118 @@ test('a legacy sensory key event writes nothing when the current key already hol
   storage.dispose();
 });
 
+test('receiveProgress adopts a newer record without rewriting the progress key', () => {
+  // Regression (F9, ACR PR #193 advisory): the origin tab already persisted
+  // the record before broadcasting it (saveProgress) and localStorage is
+  // shared, so adoption must be memory-only — rewriting would emit a
+  // redundant storage event to every other tab.
+  const writes = [];
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.progress', JSON.stringify({ frameId: 'frame-01', updatedAt: '2026-09-23T12:00:00.000Z', seq: 1, tabId: 'tab-a' })]
+  ]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes.push([key, value]);
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  });
+  const received = [];
+  storage.onProgress((record) => received.push(record.frameId));
+
+  // The origin tab persisted this exact record before broadcasting it
+  // (saveProgress writes, then posts) — seed the shared store the same way,
+  // so reload coherence can be asserted on a fresh manager below, not just
+  // in-memory adoption on this one.
+  const originRecord = { frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' };
+  values.set('hwc.progress', JSON.stringify(originRecord));
+  storage.receiveProgress(originRecord);
+  storage.receiveProgress(originRecord);
+
+  assert.equal(storage.load().lastFrameId, 'frame-02');
+  assert.equal(received[0], 'frame-02');
+  assert.equal(writes.filter(([key]) => key === 'hwc.progress').length, 0);
+
+  // Reload coherence precondition: a fresh manager over the same shared
+  // store loads the adopted record from the origin's write alone.
+  const reloaded = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  });
+  assert.equal(reloaded.load().lastFrameId, 'frame-02');
+  reloaded.dispose();
+  storage.dispose();
+});
+
+test('receiveProgress mirrors into private memory when storage is unavailable', () => {
+  const storage = new StorageManager(null);
+  const received = [];
+  storage.onProgress((record) => received.push(record.frameId));
+
+  storage.receiveProgress({ frameId: 'frame-03', updatedAt: '2026-09-23T12:00:02.000Z', seq: 2, tabId: 'tab-b' });
+
+  assert.deepEqual(received, ['frame-03']);
+  assert.equal(storage.load().lastFrameId, 'frame-03');
+  assert.equal(JSON.parse(storage.get(storage.progressKey())).frameId, 'frame-03');
+  storage.dispose();
+});
+
+test('a sensory BroadcastChannel message applies locally without writing in shared mode, and mirrors when degraded', () => {
+  const originalChannel = globalThis.BroadcastChannel;
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  class TestChannel {
+    constructor(name) {
+      this.name = name;
+      this.listeners = new Set();
+    }
+    addEventListener(type, listener) {
+      if (type === 'message') this.listeners.add(listener);
+    }
+    postMessage() {}
+    close() { this.closed = true; }
+  }
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: TestChannel });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+
+  try {
+    // Shared-storage mode: receipt writes nothing (origin already persisted).
+    const writes = [];
+    const values = new Map([['hwc.schemaVersion', '1'], ['hwc.sensoryMode', 'immersive-fx']]);
+    const shared = new StorageManager({
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => {
+        writes.push([key, value]);
+        values.set(key, value);
+      },
+      removeItem: (key) => values.delete(key)
+    });
+    const sharedReceived = [];
+    shared.onSensory((mode) => sharedReceived.push(mode));
+    shared.sensoryChannelMessageHandler({ data: { mode: 'immersive-fx' } });
+    assert.deepEqual(sharedReceived, ['immersive-fx']);
+    assert.equal(writes.filter(([key]) => key === 'hwc.sensoryMode').length, 0);
+    shared.dispose();
+
+    // Degraded mode: receipt mirrors into private memory so
+    // getSensoryMode() stays coherent (parity with theme BC handling).
+    const degraded = new StorageManager(null);
+    const degradedReceived = [];
+    degraded.onSensory((mode) => degradedReceived.push(mode));
+    degraded.sensoryChannelMessageHandler({ data: { mode: 'immersive-fx' } });
+    assert.deepEqual(degradedReceived, ['immersive-fx']);
+    assert.equal(degraded.getSensoryMode(), 'immersive-fx');
+    degraded.dispose();
+  } finally {
+    if (originalChannel) Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: originalChannel });
+    else delete globalThis.BroadcastChannel;
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
+    else delete globalThis.window;
+  }
+});
+
 test('onTheme receives changes via storage event when BroadcastChannel is unavailable', () => {
   const originalChannel = globalThis.BroadcastChannel;
   const originalAddEventListener = globalThis.addEventListener;

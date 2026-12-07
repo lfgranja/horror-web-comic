@@ -16,7 +16,7 @@ Both surviving one-hop write-backs identified by the independent review of PR #1
 | File | Change | Notes |
 |---|---|---|
 | `src/scripts/storage.js` | theme BC handler: removed redundant `set` + explanatory comment; legacy handler: guarded migration write + comment | No counting/notification semantics changed (`notifyTheme`/`notifySensory` dedupe untouched) |
-| `tests/unit/storage.test.js` | +3 tests: theme-BC receipt writes 0× and notifies once; legacy event migrates exactly once; legacy event writes 0× when already current. Updated cross-tab `setTheme` test to a shared-store harness (both tabs share one localStorage — the browser invariant) asserting exactly one `hwc.theme` write total (origin only) | The old harness gave each manager a private store, which encoded the write-back itself |
+| `tests/unit/storage.test.js` | +4 tests: theme-BC receipt writes 0× and notifies once; degraded-mode BC receipt mirrors into private memory; legacy event migrates exactly once; legacy event writes 0× when already current. Updated cross-tab `setTheme` test to a shared-store harness (both tabs share one localStorage — the browser invariant) asserting exactly one `hwc.theme` write total (origin only) | The old harness gave each manager a private store, which encoded the write-back itself |
 
 ## Tests
 
