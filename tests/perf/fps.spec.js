@@ -137,7 +137,7 @@ function fpsOf(result) {
 // now names who registered each unattributed frame instead of a bare integer.
 // JavaScriptCore does not truncate stacks at the eval boundary the way V8 does, so a
 // stack naming `src/scripts/*` proves app work, while a probe-only or `<native>`
-// stack proves the engine routed its own frame through the page wrapper. The sampler
+// stack is consistent with the engine routing its own frame through the page wrapper. The sampler
 // flags its own registrations via `ownPending` synchronously before calling rAF, so
 // its stacks never enter the diagnostic list; single-threaded JS makes that flag
 // race-free (nothing runs between the flag and the call). The count arithmetic is
@@ -147,16 +147,22 @@ const MAX_CAPTURED_STACKS = 25;
 
 async function armFrameWorkProbe(page) {
   await page.evaluate((maxStacks) => {
-    if (window.__frameWorkProbe) return;
+    if (window.__frameWorkProbe) {
+      // Re-arm on the same document: counters keep their (pre-existing, errs-to-
+      // ward-fail) accumulation, but captured stacks are per-measurement
+      // diagnostics and must not bleed into the next read's failure message.
+      window.__frameWorkProbe.stacks = [];
+      return;
+    }
     const state = { armed: false, registrations: 0, own: 0, ownPending: false, stacks: [] };
     window.__frameWorkProbe = state;
     const original = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => {
+      const ownRegistration = state.ownPending;
+      state.ownPending = false;
       if (state.armed) {
         state.registrations += 1;
-        if (state.ownPending) {
-          state.ownPending = false;
-        } else if (state.stacks.length < maxStacks) {
+        if (!ownRegistration && state.stacks.length < maxStacks) {
           try {
             state.stacks.push(String(new Error('rAF registered while probe armed').stack || ''));
           } catch {

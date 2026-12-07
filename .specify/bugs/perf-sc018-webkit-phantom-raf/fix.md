@@ -13,7 +13,7 @@ who registered them, so an intermittent failure was undiagnosable beyond
 "1–2 frames, source unknown". The probe now captures a stack string for every
 attributed registration **except the sampler's own** and attaches the deduped
 stacks to the assertion message. A stack naming `src/scripts/*` proves app
-work; a probe-only or `<native>` stack proves the engine routed its own frame
+work; a probe-only or `<native>` stack is consistent with the engine routing its own frame
 through the page wrapper (assessment hypotheses 1 vs 2/3) — the next failure,
 if any, names its own culprit.
 
