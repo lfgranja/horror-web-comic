@@ -133,7 +133,16 @@ export class StorageManager {
           const newMode = event?.newValue;
           if (newMode === 'safe-accessible' || newMode === 'immersive-fx') {
             this.defaultsOnly = false;
-            try { if (event?.key === 'horror_comic_sensory_mode') this.set('hwc.sensoryMode', newMode); } catch {}
+            // Legacy-key migration, once: an old-version tab may write only
+            // `horror_comic_sensory_mode`; carry that value into the current
+            // key on first arrival. Writing it again when the current key
+            // already holds the same mode would emit a redundant storage
+            // event to every tab for a change nobody made.
+            try {
+              if (event?.key === 'horror_comic_sensory_mode' && this.get('hwc.sensoryMode') !== newMode) {
+                this.set('hwc.sensoryMode', newMode);
+              }
+            } catch {}
             this.notifySensory(newMode);
           }
         }
@@ -195,7 +204,15 @@ export class StorageManager {
           const theme = event?.data?.theme ?? event?.data;
           if (typeof theme === 'string' && VALID_THEMES.has(theme)) {
             this.defaultsOnly = false;
-            this.set('hwc.theme', theme);
+            // Local-only apply, mirroring the storage-event handler: the
+            // originating tab already persisted via setTheme, and
+            // localStorage is shared. Writing again here would emit a second
+            // storage event for the same change to every other tab.
+            // Degraded mode is the exception: with no storage backing, set()
+            // falls back to this tab's private memory and emits nothing
+            // anywhere, so mirroring there is harmless — and necessary for
+            // load() coherence (incl. bfcache restore) in that mode.
+            if (!this.storage) this.memory.set('hwc.theme', theme);
             this.notifyTheme(theme);
           }
         } catch {
