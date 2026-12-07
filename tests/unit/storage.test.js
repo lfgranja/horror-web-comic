@@ -758,12 +758,28 @@ test('receiveProgress adopts a newer record without rewriting the progress key',
   const received = [];
   storage.onProgress((record) => received.push(record.frameId));
 
-  storage.receiveProgress({ frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' });
-  storage.receiveProgress({ frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' });
+  // The origin tab persisted this exact record before broadcasting it
+  // (saveProgress writes, then posts) — seed the shared store the same way,
+  // so reload coherence can be asserted on a fresh manager below, not just
+  // in-memory adoption on this one.
+  const originRecord = { frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' };
+  values.set('hwc.progress', JSON.stringify(originRecord));
+  storage.receiveProgress(originRecord);
+  storage.receiveProgress(originRecord);
 
   assert.equal(storage.load().lastFrameId, 'frame-02');
   assert.equal(received[0], 'frame-02');
   assert.equal(writes.filter(([key]) => key === 'hwc.progress').length, 0);
+
+  // Reload coherence precondition: a fresh manager over the same shared
+  // store loads the adopted record from the origin's write alone.
+  const reloaded = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  });
+  assert.equal(reloaded.load().lastFrameId, 'frame-02');
+  reloaded.dispose();
   storage.dispose();
 });
 
