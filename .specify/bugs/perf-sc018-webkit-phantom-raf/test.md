@@ -32,3 +32,9 @@ the next occurrence.
   that matters runs on WebKit/JSC (macOS job), where full stacks are expected.
 - No assertion was weakened: budget remains 0 and counting remains
   self-counted; worst case the diagnostic adds text to a failure message.
+
+## Resolution evidence (2026-12-07)
+
+- Recurrence with stacks: run 47851492192 (`macos-webkit-compositor`, PR #197 head `ffb3932`) — mobile-webkit production-raster: `the app scheduled 1 animation frame(s)… Unattributed registration stack(s): tick@…/src/scripts/audio.js:733:30`.
+- Local after attribution change: `tests/perf/zz-ci-budgets.spec.js` + `fps.spec.js` × desktop/mobile-chromium — 14/14 pass (budget/own/phrase pins intact).
+- Remote: `macos-webkit-compositor` on this PR's new head — passed/failing-with-stack both informative; recorded on PR #197.
