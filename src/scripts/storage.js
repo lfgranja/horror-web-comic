@@ -401,6 +401,12 @@ export class StorageManager {
           try {
             const mode = event?.data?.mode;
             if (mode === 'safe-accessible' || mode === 'immersive-fx') {
+              this.defaultsOnly = false;
+              // Degraded-mode mirror (parity with the theme BC handler and
+              // the sensory storage-event handler): with no storage backing,
+              // memory is this tab's only store and emitting is impossible,
+              // so mirroring keeps getSensoryMode() coherent after receipt.
+              if (!this.storage) this.memory.set('hwc.sensoryMode', mode);
               this.notifySensory(mode);
             }
           } catch {
@@ -523,7 +529,13 @@ export class StorageManager {
     this.defaultsOnly = false;
     if (comparison > 0) {
       this.progress = candidate;
-    this.set(this.progressKey(), JSON.stringify(candidate));
+      // Adopt locally without re-writing: the origin tab already persisted
+      // this exact record before broadcasting it (saveProgress), and
+      // localStorage is shared — rewriting it here would emit a redundant
+      // storage event to every other tab. In degraded mode (no storage
+      // backing) set() falls back to private memory and emits nothing
+      // anywhere, so mirroring there is harmless and keeps load() coherent.
+      if (!this.storage) this.memory.set(this.progressKey(), JSON.stringify(candidate));
     }
     if (candidate.tabId === this.tabId && candidate.seq > this.seq) this.seq = candidate.seq;
     this.notify(candidate);

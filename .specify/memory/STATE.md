@@ -24,3 +24,10 @@ _(sem entradas anteriores — arquivo criado em 2026-12-07)_
 - **Venue (0.8):** GitHub Actions (repo público) p/ CI; local só unit focado.
 
 - **Fechamento do ciclo 2 (2026-12-07):** PR #193 mesclado em `dev` (`6ecb380`) com CI verde no head exato (run 47812355474) + ACR rodada 2 PASS. **F4 FECHADO** (write-backs residuais theme-BC/legado). Novos residuais registrados: **F9** — write-back de candidato em `receiveProgress` (`storage.js:526`, limitado por ordenação estrita; mesma classe, fora do escopo) e janela quota cosmética de `load()` no modo degradado (advisory ACR rodada 2; listeners ao vivo corretos). Promoção `dev → main` do incremento do ciclo via novo PR escalado ao SWE; deploy em `main` segue não configurado (INBOX atualizado).
+
+## 2026-12-07 — Ciclo 80/20 #3 (coerência de recebimento progress/sensory)
+
+- **Sessão:** `20261207-horror-8020-ciclo3-receiveprogress` — título: `horror-web-comic - ciclo 80/20 #3 (coerência de recebimento progress/sensory)`. Drenagem: vazia (PR #195 `dev→main` segue aberto p/ SWE com checks SUCCESS observados no ciclo 2; babysitter re-registrado, sem merge).
+- **Decisão (Bloco 5, denominador 3125):** candidato **CORREÇÃO** F9 `receiveProgress` + espelho degradado sensory-BC — impacto 3 × confiança 5 × fechamento 4 × esforço⁻¹ 5 × risco⁻¹ 4 = **1200**. Eliminados: dedupe `.archify/` (REFINAMENTO), re-grade 002/005 (consumidor=decisão SWE).
+- **DoD:** (i) `receiveProgress` adota record mais novo sem reescrever a chave de progresso em modo normal (origem já persistiu antes do broadcast — invariante de `saveProgress`), espelhando em memória privada só no modo degradado; (ii) sensory-BC espelha modo em memória no degradado (+`defaultsOnly=false`, paridade c/ handler de storage-event); (iii) testes: adoção sem escrita em modo normal, adoção degradada coerente em `load()`, sensory degradado coerente em `getSensoryMode()` e sem escrita em modo normal. Consumidor: aba receptora na sync de progresso/tema/sensory. Prova: `test:unit` + CI `gate` no PR. Fecha **F9** + advisory sensory-degradado da ACR do #193.
+- **Venue (0.8):** GitHub Actions (público); local só unit focado.
