@@ -454,14 +454,33 @@ test('setTheme emits BroadcastChannel("theme") message and onTheme receives it',
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
 
   try {
-    const first = new StorageManager(null);
-    const second = new StorageManager(null);
+    // Both tabs share one localStorage (the browser invariant the BC handler
+    // relies on): the origin tab's setTheme persists there before posting, so
+    // the receiving tab must apply locally without writing the theme back.
+    // A single shared write total pins exactly that (ACR PR #182 advisory 1).
+    const writes = [];
+    const values = new Map([['hwc.schemaVersion', '1']]);
+    const sharedStorage = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => {
+        writes.push([key, value]);
+        values.set(key, value);
+      },
+      removeItem: (key) => values.delete(key)
+    };
+    const first = new StorageManager(sharedStorage);
+    const second = new StorageManager(sharedStorage);
     const received = [];
     second.onTheme((themeId) => received.push(themeId));
 
     first.setTheme('industrial');
     assert.equal(second.load().theme, 'industrial');
     assert.deepEqual(received, ['industrial']);
+    assert.deepEqual(
+      writes.filter(([key]) => key === 'hwc.theme'),
+      [['hwc.theme', 'industrial']],
+      'only the origin tab may persist the theme; BroadcastChannel receipt is notify-only'
+    );
 
     first.dispose();
     second.dispose();
@@ -571,6 +590,110 @@ test('a sensory storage event does not write the mode back', () => {
   storage.handleStorage({ key: 'hwc.sensoryMode', newValue: 'immersive-fx' });
 
   assert.deepEqual(received, ['immersive-fx']);
+  assert.equal(writes.filter(([key]) => key === 'hwc.sensoryMode').length, 0);
+  storage.dispose();
+});
+
+test('a theme BroadcastChannel message is applied locally without writing hwc.theme back', () => {
+  // Regression (ACR PR #182 advisory 1): the theme BC handler used to
+  // re-persist the received theme, emitting a second storage event for a
+  // change the origin tab already persisted. Receipt must be notify-only,
+  // mirroring the storage-event handler and the sensory BC handler.
+  const originalChannel = globalThis.BroadcastChannel;
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  class TestChannel {
+    constructor(name) {
+      this.name = name;
+      this.listeners = new Set();
+    }
+    addEventListener(type, listener) {
+      if (type === 'message') this.listeners.add(listener);
+    }
+    postMessage() {}
+    close() { this.closed = true; }
+  }
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: TestChannel });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+
+  try {
+    const writes = [];
+    const values = new Map([
+      ['hwc.schemaVersion', '1'],
+      // Shared localStorage: the origin tab already persisted the new theme.
+      ['hwc.theme', 'noir']
+    ]);
+    const storage = new StorageManager({
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => {
+        writes.push([key, value]);
+        values.set(key, value);
+      },
+      removeItem: (key) => values.delete(key)
+    });
+    const received = [];
+    storage.onTheme((theme) => received.push(theme));
+
+    assert.equal(typeof storage.themeChannelMessageHandler, 'function');
+    storage.themeChannelMessageHandler({ data: { theme: 'noir' } });
+    storage.themeChannelMessageHandler({ data: { theme: 'noir' } });
+
+    assert.deepEqual(received, ['noir']);
+    assert.equal(writes.filter(([key]) => key === 'hwc.theme').length, 0);
+    storage.dispose();
+  } finally {
+    if (originalChannel) Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: originalChannel });
+    else delete globalThis.BroadcastChannel;
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
+    else delete globalThis.window;
+  }
+});
+
+test('a legacy sensory key event migrates into hwc.sensoryMode exactly once', () => {
+  // Regression (ACR PR #182 advisory 2): the legacy-key handler migrated on
+  // every event. First arrival must write the current key once; repeats and
+  // already-current values must write nothing.
+  const writes = [];
+  const values = new Map([['hwc.schemaVersion', '1']]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes.push([key, value]);
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  });
+  const received = [];
+  storage.onSensory((mode) => received.push(mode));
+
+  storage.handleStorage({ key: 'horror_comic_sensory_mode', newValue: 'immersive-fx' });
+  storage.handleStorage({ key: 'horror_comic_sensory_mode', newValue: 'immersive-fx' });
+
+  assert.deepEqual(received, ['immersive-fx']);
+  assert.deepEqual(writes.filter(([key]) => key === 'hwc.sensoryMode'), [['hwc.sensoryMode', 'immersive-fx']]);
+  assert.equal(values.get('hwc.sensoryMode'), 'immersive-fx');
+  storage.dispose();
+});
+
+test('a legacy sensory key event writes nothing when the current key already holds the mode', () => {
+  const writes = [];
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.sensoryMode', 'safe-accessible']
+  ]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes.push([key, value]);
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  });
+  const received = [];
+  storage.onSensory((mode) => received.push(mode));
+
+  storage.handleStorage({ key: 'horror_comic_sensory_mode', newValue: 'safe-accessible' });
+
+  assert.deepEqual(received, ['safe-accessible']);
   assert.equal(writes.filter(([key]) => key === 'hwc.sensoryMode').length, 0);
   storage.dispose();
 });

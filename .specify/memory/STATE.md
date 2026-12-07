@@ -15,3 +15,10 @@
 ## Histórico
 
 _(sem entradas anteriores — arquivo criado em 2026-12-07)_
+
+## 2026-12-07 — Ciclo 80/20 #2 (write-backs residuais cross-tab)
+
+- **Sessão:** `20261207-horror-8020-ciclo2-storage-writeback` — título: `horror-web-comic - ciclo 80/20 #2 (write-backs residuais cross-tab)`. Herdada da sessão de drenagem (PR #192 mesclado pelo SWE em `ffb54fc`; fila `dev` vazia na abertura [EV]).
+- **Decisão (Bloco 5, denominador 3125 = 5⁵):** candidato A **CORREÇÃO** write-backs residuais em `src/scripts/storage.js` — impacto 4 × confiança 5 × fechamento 4 × esforço⁻¹ 4 × risco⁻¹ 4 = **1280**. Candidatos eliminados: re-grade R4/R7 specs 002/005 (consumidor=decisão SWE, inelegível pelo filtro), dedupe `.archify/` (~5,5 MB — REFINAMENTO, inelegível havendo CORREÇÃO elegível; fica no backlog F5).
+- **DoD:** (i) handler BroadcastChannel de tema aplica remoto sem escrever `hwc.theme` (espelha storage-event), (ii) handler legado `horror_comic_sensory_mode` migra no máximo uma vez e só se o valor novo diferir do atual, (iii) testes unitários novos provam ausência de escrita no recebimento remoto e migração única; consumidor = aba receptora na sync cross-tab (mesma superfície do bug #182); prova = `npm run test:unit` + CI `gate` verde no PR; fecha item F4 do backlog (advisórios 1–2 da ACR do #182).
+- **Venue (0.8):** GitHub Actions (repo público) p/ CI; local só unit focado.
