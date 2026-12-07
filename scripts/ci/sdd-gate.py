@@ -135,6 +135,11 @@ for base in (ROOT / "docs" / "governance", ROOT / ".specify"):
         for p in base.rglob("*.json"):
             if any(part in {".git", "node_modules", "dist", "build", "target"} for part in p.parts):
                 continue
+            # Orchestration runtime: per-agent worktrees under .specify/queue/
+            # are nested checkouts, not this tree's content — their fixtures
+            # (e.g. intentionally malformed JSON) must not false-RED the gate.
+            if p.relative_to(ROOT).parts[:2] == (".specify", "queue"):
+                continue
             try:
                 json.loads(p.read_text(encoding="utf-8"))
             except Exception as e:  # noqa: BLE001
@@ -149,6 +154,8 @@ try:
     parsed_yaml = 0
     for p in list(ROOT.rglob("*.yml")) + list(ROOT.rglob("*.yaml")):
         if any(part in {".git", "node_modules", "dist", "build", "target", ".direnv", "playwright-report", "test-results", ".lighthouseci"} for part in p.parts):
+            continue
+        if p.relative_to(ROOT).parts[:2] == (".specify", "queue"):
             continue
         txt = p.read_text(encoding="utf-8", errors="replace")
         try:

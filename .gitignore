@@ -19,6 +19,9 @@ Thumbs.db
 .specify/templates/
 .omp/
 
+# Orchestration runtime (ledger de concorrência + worktrees por agente)
+.specify/queue/
+
 # Agent/tooling
 .cursor/
 .claude/
