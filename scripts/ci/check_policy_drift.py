@@ -6,8 +6,10 @@ This is a LOCAL CONSISTENCY check, not drift detection against the live hub:
 no network access is performed, and the vendored hub SHA is the reference,
 so it cannot detect what the hub looks like today. What it does detect is
 one of the two files being edited without the other, a required policy
-disappearing from both adoption and exception records, or a required file
-going missing from the satellite manifest.
+disappearing from both adoption and exception records, a required file going
+missing from the satellite manifest, or a manifest-listed required file
+missing from disk (checked against the repository root derived from the
+satellite manifest location: docs/governance/<manifest>.json).
 
 Exit 0=aligned/no-essential-drift, 1=drift detected, 2=usage/input error.
 Run with --help for usage.
@@ -36,7 +38,15 @@ def load(p: Path):
         return None
 
 
-def check(hub: dict, sat: dict) -> list[str]:
+def repo_root_for(manifest_path: Path) -> Path:
+    """docs/governance/<manifest>.json -> repository root (two levels up)."""
+    p = manifest_path.resolve()
+    if p.parent.name == "governance" and p.parent.parent.name == "docs":
+        return p.parent.parent.parent
+    return Path.cwd()
+
+
+def check(hub: dict, sat: dict, root: Path | None = None) -> list[str]:
     issues = []
     exceptions = sat.get("exceptions")
     if exceptions is None:
@@ -55,11 +65,19 @@ def check(hub: dict, sat: dict) -> list[str]:
         # when it is adopted or when an explicit exception with a reason is on
         # record in the satellite manifest.
         issues.append(f"missing_policy:{k}")
-    if sat.get("hub_sha") and hub.get("hub_sha") and sat["hub_sha"] != hub["hub_sha"]:
-        issues.append(f"hub_sha_mismatch:{sat['hub_sha']}!={hub['hub_sha']}")
+    sat_sha, hub_sha = sat.get("hub_sha"), hub.get("hub_sha")
+    if sat_sha != hub_sha:
+        # Covers disagreement and either side being deleted/unrecorded:
+        # skipping the comparison when a SHA is absent let removal pass.
+        issues.append(f"hub_sha_mismatch:{sat_sha}!={hub_sha}")
     for f in hub.get("required_files", []):
         if f not in sat.get("files_present", []):
             issues.append(f"missing_file:{f}")
+        elif root is not None and not (root / f).exists():
+            # The manifest claiming a file is present is not the file being
+            # present: deleting a required file (and its gate with it) must
+            # fail drift even when files_present still lists it.
+            issues.append(f"missing_file_on_disk:{f}")
     return issues
 
 
@@ -83,7 +101,7 @@ def main(argv):
         if sat is None:
             drift = 1
             continue
-        issues = check(hub, sat)
+        issues = check(hub, sat, root=repo_root_for(Path(sp)))
         target = sat.get("target", sp)
         if issues:
             drift = 1

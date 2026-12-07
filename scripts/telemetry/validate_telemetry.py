@@ -28,6 +28,9 @@ SCHEMA_RE = re.compile(r"^035\.[0-9]+\.[0-9]+$")
 SECRET_PATTERNS = [
     ("private_key_pem", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}")),
+    ("github_pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("api_key_sk", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("bearer_token", re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.I)),
     ("password_kv", re.compile(r"\b(password|passwd|pwd)\s*[:=]\s*\S+", re.I)),
@@ -64,6 +67,10 @@ def scan_strings(obj: Any, path: str = "$") -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     if isinstance(obj, dict):
         for k, v in obj.items():
+            # Keys are attacker-controlled strings too; a secret smuggled as a
+            # key name must not dodge the scan by skipping the key side.
+            if isinstance(k, str):
+                out.append((f"{path}.<key>", k))
             out.extend(scan_strings(v, f"{path}.{k}"))
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
@@ -162,6 +169,11 @@ def main(argv: list[str] | None = None) -> int:
                 if eid in seen_ids:
                     rep.add("warning", "EVENT_ID_DUP", i, f"duplicate event_id {eid!r} (append-only streams should keep unique ids)")
                 seen_ids.add(eid)
+
+    if rep.events == 0:
+        # An empty stream carries no evidence; passing it would let a wiped
+        # execution record look like a green telemetry gate.
+        rep.add("error", "EMPTY_STREAM", 0, "no events found — empty JSONL is not a passing telemetry record")
 
     out = {
         "path": str(p),

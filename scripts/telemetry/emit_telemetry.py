@@ -26,6 +26,9 @@ BLAST = {"low", "medium", "high", "critical", "unknown"}
 SECRET_PATTERNS = [
     ("private_key_pem", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}")),
+    ("github_pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("api_key_sk", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("bearer_token", re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.I)),
     ("password_kv", re.compile(r"\b(password|passwd|pwd)\s*[:=]\s*\S+", re.I)),
@@ -40,7 +43,9 @@ def now_iso() -> str:
 def scan(obj: Any) -> list[str]:
     hits: list[str] = []
     if isinstance(obj, dict):
-        for v in obj.values():
+        for k, v in obj.items():
+            if isinstance(k, str):
+                hits.extend(scan(k))
             hits.extend(scan(v))
     elif isinstance(obj, list):
         for v in obj:

@@ -167,6 +167,50 @@ test('escalation registry with existing refs passes', (t) => {
   assert.match(out, /1 escalation entry validated/);
 });
 
+test('blocked wording containing "approved" is not read as approval (ACR #183)', (t) => {
+  // Regression: the old whole-file substring scan approved this text because
+  // "approved" appears in "not yet approved" and in body prose. The gate must
+  // parse only the Resultado verdict line, fail-closed.
+  const blockedWording =
+    '- **Resultado:** **BLOCKED** — not yet approved; automation previously marked this approved in draft.\n' +
+    'Body prose mentions approved/aprovado historically (superseded). **APPROVED** was the old preliminary label.\n';
+  const root = withFixture(t, { validate: blockedWording, release: RELEASED });
+  const { code, out } = run(root);
+  assert.notEqual(code, 0);
+  assert.match(out, /RELEASED for 001-demo but validate\.md is not APPROVED/);
+});
+
+test('body-only approval without a verdict line fails closed (ACR #183)', (t) => {
+  const noVerdict = '# Validate\nThis was approved by automation last cycle.\n';
+  const root = withFixture(t, { validate: noVerdict, release: RELEASED });
+  const { code, out } = run(root);
+  assert.notEqual(code, 0);
+  assert.match(out, /RELEASED for 001-demo but validate\.md is not APPROVED/);
+});
+
+test('policy drift fails when a required file is listed but missing on disk (ACR #183)', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'sdd-gate-drift-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const gov = join(root, 'docs', 'governance');
+  mkdirSync(gov, { recursive: true });
+  writeFileSync(join(gov, 'hub-policy-manifest.json'), JSON.stringify({
+    required_policies: [], required_files: ['.github/workflows/sdd-gate.yml'], hub_sha: 'deadbeef'
+  }));
+  writeFileSync(join(gov, 'satellite-manifest.json'), JSON.stringify({
+    target: 'horror-web-comic', hub_sha: 'deadbeef', adopted_policies: [], exceptions: {},
+    files_present: ['.github/workflows/sdd-gate.yml']
+  }));
+  const driftSrc = fileURLToPath(new URL('../../scripts/ci/check_policy_drift.py', import.meta.url));
+  const missing = spawnSync('python3', [driftSrc, join(gov, 'hub-policy-manifest.json'), join(gov, 'satellite-manifest.json')], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(missing.status, 0, `${missing.stdout}\n${missing.stderr}`);
+  assert.match(`${missing.stdout}\n${missing.stderr}`, /missing_file_on_disk:.github\/workflows\/sdd-gate\.yml/);
+  const wfDir = join(root, '.github', 'workflows');
+  mkdirSync(wfDir, { recursive: true });
+  writeFileSync(join(wfDir, 'sdd-gate.yml'), 'name: sdd-gate\n');
+  const present = spawnSync('python3', [driftSrc, join(gov, 'hub-policy-manifest.json'), join(gov, 'satellite-manifest.json')], { cwd: root, encoding: 'utf8' });
+  assert.equal(present.status, 0, `${present.stdout}\n${present.stderr}`);
+});
+
 test('released despite block passes with explicit baseline waiver', (t) => {
   const root = withFixture(t, {
     validate: NOT_APPROVED,

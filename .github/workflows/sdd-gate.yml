@@ -22,6 +22,6 @@ jobs:
       # PyYAML is a hard dependency of the gate: it cannot pretend to have
       # validated YAML when it is absent.
       - name: Install PyYAML
-        run: python -m pip install --disable-pip-version-check pyyaml
+        run: python -m pip install --disable-pip-version-check "pyyaml==6.0.2"
       - name: Run SDD gate (R4/R7 + baseline)
         run: python3 scripts/ci/sdd-gate.py

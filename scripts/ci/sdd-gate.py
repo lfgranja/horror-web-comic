@@ -56,18 +56,35 @@ def load_baseline() -> dict:
 
 
 def is_approved_validate(text: str) -> bool:
-    low = text.lower()
-    # Negative verdicts must not be treated as approved (e.g. "NOT APPROVED", "NÃO APROVADO").
-    if re.search(r"\b(n[ãa]o|not)\s+aprovad[oa]\b", low):
+    """True only when a verdict line positively approves.
+
+    Parses only Resultado/Result/Veredito/Verdict lines (the same discipline
+    `release_status` applies to Status:). A whole-file substring scan is
+    bypassable by ordinary blocked wording — "BLOCKED — not yet approved",
+    or body text mentioning a past approval, read as APPROVED under the old
+    scan (ACR PR #183). Fail-closed: no verdict line, or any negative token
+    in the verdict value (not approved / não aprovado / blocked / bloqueado /
+    conditional / rejected), means not approved.
+    """
+    verdict_values: list[str] = []
+    for line in text.splitlines():
+        m = re.search(
+            r"(?i)(?:resultado|result|veredito|verdict)\s*:\s*(?:\*\*)?\s*([^\n]+)",
+            line,
+        )
+        if not m:
+            continue
+        verdict_values.append(m.group(1).strip().lower())
+    if not verdict_values:
         return False
-    if re.search(r"\b(not\s+approved|blocked|conditional)\b", low) and "resultado" in low and "approved" in low and "not approved" in low:
-        return False
-    if re.search(r"\bn[ãa]o\s+aprovad[oa]\b", low) or re.search(r"\bnot\s+approved\b", low):
-        return False
-    return bool(
-        re.search(r"\baprovad[oa]\b", low)
-        or re.search(r"\bapproved\b", low)
+    negative = re.compile(
+        r"\b(not\s+approved|n[ãa]o\s+aprovad[oa]|blocked|bloquead[oa]|rejected|conditional)\b"
     )
+    positive = re.compile(r"^\W*(aprovad[oa]|approved)\b")
+    for value in verdict_values:
+        if negative.search(value):
+            return False
+    return any(positive.search(value) for value in verdict_values)
 
 
 def release_status(text: str) -> str | None:
