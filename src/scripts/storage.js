@@ -208,6 +208,11 @@ export class StorageManager {
             // originating tab already persisted via setTheme, and
             // localStorage is shared. Writing again here would emit a second
             // storage event for the same change to every other tab.
+            // Degraded mode is the exception: with no storage backing, set()
+            // falls back to this tab's private memory and emits nothing
+            // anywhere, so mirroring there is harmless — and necessary for
+            // load() coherence (incl. bfcache restore) in that mode.
+            if (!this.storage) this.memory.set('hwc.theme', theme);
             this.notifyTheme(theme);
           }
         } catch {

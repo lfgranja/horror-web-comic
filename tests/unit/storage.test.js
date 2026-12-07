@@ -648,6 +648,45 @@ test('a theme BroadcastChannel message is applied locally without writing hwc.th
   }
 });
 
+test('a theme BroadcastChannel message mirrors into private memory when storage is unavailable', () => {
+  // Degraded mode (independent review of PR #193): with no storage backing,
+  // set() falls back to per-tab memory and emits no event anywhere, so the
+  // receiver must mirror there for load() coherence — while the shared-
+  // storage path above must write nothing at all.
+  const originalChannel = globalThis.BroadcastChannel;
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  class TestChannel {
+    constructor(name) {
+      this.name = name;
+      this.listeners = new Set();
+    }
+    addEventListener(type, listener) {
+      if (type === 'message') this.listeners.add(listener);
+    }
+    postMessage() {}
+    close() { this.closed = true; }
+  }
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: TestChannel });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+
+  try {
+    const storage = new StorageManager(null);
+    const received = [];
+    storage.onTheme((theme) => received.push(theme));
+
+    storage.themeChannelMessageHandler({ data: { theme: 'noir' } });
+
+    assert.deepEqual(received, ['noir']);
+    assert.equal(storage.load().theme, 'noir');
+    storage.dispose();
+  } finally {
+    if (originalChannel) Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: originalChannel });
+    else delete globalThis.BroadcastChannel;
+    if (windowDescriptor) Object.defineProperty(globalThis, 'window', windowDescriptor);
+    else delete globalThis.window;
+  }
+});
+
 test('a legacy sensory key event migrates into hwc.sensoryMode exactly once', () => {
   // Regression (ACR PR #182 advisory 2): the legacy-key handler migrated on
   // every event. First arrival must write the current key once; repeats and
