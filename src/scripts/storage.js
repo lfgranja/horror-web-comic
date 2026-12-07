@@ -211,8 +211,11 @@ export class StorageManager {
             // Degraded mode is the exception: with no storage backing, set()
             // falls back to this tab's private memory and emits nothing
             // anywhere, so mirroring there is harmless — and necessary for
-            // load() coherence (incl. bfcache restore) in that mode.
+            // load() coherence (incl. bfcache restore) in that mode. With
+            // shared storage, persist only if the store does not already
+            // hold this theme (a degraded origin never reached it).
             if (!this.storage) this.memory.set('hwc.theme', theme);
+            else if (this.get('hwc.theme') !== theme) this.set('hwc.theme', theme);
             this.notifyTheme(theme);
           }
         } catch {
@@ -406,7 +409,10 @@ export class StorageManager {
               // the sensory storage-event handler): with no storage backing,
               // memory is this tab's only store and emitting is impossible,
               // so mirroring keeps getSensoryMode() coherent after receipt.
+              // With shared storage, persist only if it does not already
+              // hold this mode (a degraded origin never reached it).
               if (!this.storage) this.memory.set('hwc.sensoryMode', mode);
+              else if (this.get('hwc.sensoryMode') !== mode) this.set('hwc.sensoryMode', mode);
               this.notifySensory(mode);
             }
           } catch {
@@ -495,8 +501,24 @@ export class StorageManager {
   }
 
   setStoryId(id) {
+    const firstAssignment = this.storyId == null && !!id;
     this.storyId = id || null;
-    if (!this.defaultsOnly) this.progress = parseProgress(this.get(this.progressKey()));
+    if (!this.defaultsOnly) {
+      const scoped = parseProgress(this.get(this.progressKey()));
+      if (scoped) {
+        this.progress = scoped;
+      } else if (firstAssignment) {
+        // Boot window: a record adopted before setStoryId (mirrored under
+        // the unscoped key — private memory in degraded mode, conditional
+        // backend write in shared mode) must not be clobbered by the
+        // scoped read missing. Later story switches keep reset semantics.
+        const early = parseProgress(this.memory.get('hwc.progress')) || parseProgress(this.get('hwc.progress'));
+        this.progress = early;
+        if (early) this.memory.set(this.progressKey(), JSON.stringify(early));
+      } else {
+        this.progress = scoped;
+      }
+    }
     if (this.progress?.tabId === this.tabId && this.progress.seq > this.seq) this.seq = this.progress.seq;
   }
 
@@ -526,16 +548,39 @@ export class StorageManager {
     if (!candidate) return;
     const comparison = compareProgress(candidate, this.progress);
     if (comparison < 0) return;
+    // Exact redelivery (BroadcastChannel + storage event carrying the same
+    // record): listeners already adopted it — notifying again is duplicate
+    // work for an identical state.
+    if (comparison === 0 && this.progress
+      && candidate.frameId === this.progress.frameId
+      && candidate.updatedAt === this.progress.updatedAt
+      && candidate.seq === this.progress.seq
+      && candidate.tabId === this.progress.tabId) return;
     this.defaultsOnly = false;
     if (comparison > 0) {
       this.progress = candidate;
-      // Adopt locally without re-writing: the origin tab already persisted
-      // this exact record before broadcasting it (saveProgress), and
-      // localStorage is shared — rewriting it here would emit a redundant
-      // storage event to every other tab. In degraded mode (no storage
-      // backing) set() falls back to private memory and emits nothing
-      // anywhere, so mirroring there is harmless and keeps load() coherent.
-      if (!this.storage) this.memory.set(this.progressKey(), JSON.stringify(candidate));
+      // Persist only when the shared store does not already hold this
+      // record. Normally the origin wrote it before broadcasting
+      // (saveProgress), so this writes nothing and emits no redundant
+      // storage event. A degraded origin (its set() fell back to private
+      // memory) never reached shared storage — without this write the
+      // adoption would not survive a reload in this tab either. With no
+      // storage backing at all, mirror to private memory (emits nothing).
+      if (!this.storage) {
+        this.memory.set(this.progressKey(), JSON.stringify(candidate));
+      } else {
+        const stored = parseProgress(this.get(this.progressKey()));
+        const alreadyStored = stored
+          && stored.frameId === candidate.frameId
+          && stored.updatedAt === candidate.updatedAt
+          && stored.seq === candidate.seq
+          && stored.tabId === candidate.tabId;
+        // Never overwrite a NEWER stored record with this (older) candidate:
+        // another tab may have advanced shared storage after the origin
+        // broadcast but before this receipt was processed.
+        const storedIsNewer = stored && compareProgress(stored, candidate) > 0;
+        if (!alreadyStored && !storedIsNewer) this.set(this.progressKey(), JSON.stringify(candidate));
+      }
     }
     if (candidate.tabId === this.tabId && candidate.seq > this.seq) this.seq = candidate.seq;
     this.notify(candidate);
