@@ -20,4 +20,4 @@ Both surviving one-hop write-backs identified by the independent review of PR #1
 
 ## Tests
 
-See test.md. Unit suite 253/253 locally; targeted E2E (sync/theme × chromium+firefox) 32/32 after installing the Playwright 1.65 firefox build (host cache predated the bump merged in #186).
+See test.md. Unit suite 254/254 locally; targeted E2E (sync/theme × chromium+firefox) 32/32 after installing the Playwright 1.65 firefox build (host cache predated the bump merged in #186).
