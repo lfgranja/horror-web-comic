@@ -8,7 +8,7 @@
 
 | Check | Command | Result | Notes |
 |---|---|---|---|
-| Storage unit tests (incl. 3 new + 1 updated harness) | `node --test tests/unit/storage.test.js` | 28/28 pass | Theme-BC: 0 writes + notify once; legacy: migrates once / 0 when current; cross-tab setTheme: exactly 1 shared write |
+| Storage unit tests (incl. 4 new + 1 updated harness) | `node --test tests/unit/storage.test.js` | 28/28 pass | Theme-BC: 0 writes + notify once; legacy: migrates once / 0 when current; cross-tab setTheme: exactly 1 shared write |
 | Full unit suite | `npm run test:unit` | 254/254 pass | After `npm ci` aligned main-checkout node_modules to merged pins (preflight installed-versions) |
 | Manifests | `npm run validate` | pass | Sanity (no manifest changes) |
 | Targeted E2E | sync + theme-switcher + theme-persistence × desktop-chromium/desktop-firefox | **32/32 pass** | First run exposed stale Playwright browser cache (firefox-1572 missing after #186 bump to 1.65.1) — env fix via `npx playwright install firefox`, then green; not a code failure |
