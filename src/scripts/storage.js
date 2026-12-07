@@ -508,10 +508,11 @@ export class StorageManager {
       if (scoped) {
         this.progress = scoped;
       } else if (firstAssignment) {
-        // Boot window: a record adopted before setStoryId (degraded mode
-        // mirrored it under the unscoped key) must not be clobbered by the
+        // Boot window: a record adopted before setStoryId (mirrored under
+        // the unscoped key — private memory in degraded mode, conditional
+        // backend write in shared mode) must not be clobbered by the
         // scoped read missing. Later story switches keep reset semantics.
-        const early = parseProgress(this.memory.get('hwc.progress'));
+        const early = parseProgress(this.memory.get('hwc.progress')) || parseProgress(this.get('hwc.progress'));
         this.progress = early;
         if (early) this.memory.set(this.progressKey(), JSON.stringify(early));
       } else {
@@ -574,7 +575,11 @@ export class StorageManager {
           && stored.updatedAt === candidate.updatedAt
           && stored.seq === candidate.seq
           && stored.tabId === candidate.tabId;
-        if (!alreadyStored) this.set(this.progressKey(), JSON.stringify(candidate));
+        // Never overwrite a NEWER stored record with this (older) candidate:
+        // another tab may have advanced shared storage after the origin
+        // broadcast but before this receipt was processed.
+        const storedIsNewer = stored && compareProgress(stored, candidate) > 0;
+        if (!alreadyStored && !storedIsNewer) this.set(this.progressKey(), JSON.stringify(candidate));
       }
     }
     if (candidate.tabId === this.tabId && candidate.seq > this.seq) this.seq = candidate.seq;

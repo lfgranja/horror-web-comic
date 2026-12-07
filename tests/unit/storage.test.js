@@ -975,6 +975,64 @@ test('theme and sensory BroadcastChannel receipts persist only when the shared s
   }
 });
 
+test('receiveProgress never overwrites a newer stored record with an older candidate', () => {
+  const writes = [];
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.progress', JSON.stringify({ frameId: 'frame-01', updatedAt: '2026-09-23T12:00:00.000Z', seq: 1, tabId: 'tab-a' })]
+  ]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes.push([key, value]);
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key)
+  });
+  // A third tab advanced shared storage after this tab loaded frame-01.
+  values.set('hwc.progress', JSON.stringify({ frameId: 'frame-05', updatedAt: '2026-09-23T12:00:10.000Z', seq: 5, tabId: 'tab-c' }));
+
+  storage.receiveProgress({ frameId: 'frame-02', updatedAt: '2026-09-23T12:00:05.000Z', seq: 2, tabId: 'tab-b' });
+
+  assert.equal(writes.filter(([key]) => key === 'hwc.progress').length, 0);
+  assert.equal(JSON.parse(values.get('hwc.progress')).frameId, 'frame-05');
+  storage.dispose();
+});
+
+test('receiveProgress still notifies when ordering ties but the frame differs', () => {
+  const values = new Map([
+    ['hwc.schemaVersion', '1'],
+    ['hwc.progress', JSON.stringify({ frameId: 'frame-02', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' })]
+  ]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  });
+  const received = [];
+  storage.onProgress((record) => received.push(record.frameId));
+
+  storage.receiveProgress({ frameId: 'frame-02-alt', updatedAt: '2026-09-23T12:00:01.000Z', seq: 1, tabId: 'tab-b' });
+
+  assert.deepEqual(received, ['frame-02-alt']);
+  storage.dispose();
+});
+
+test('a shared-mode adoption before setStoryId survives first assignment via the unscoped fallback', () => {
+  const values = new Map([['hwc.schemaVersion', '1']]);
+  const storage = new StorageManager({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  });
+
+  storage.receiveProgress({ frameId: 'frame-09', updatedAt: '2026-09-23T12:00:03.000Z', seq: 4, tabId: 'tab-b' });
+  storage.setStoryId('story-x');
+
+  assert.equal(storage.load().lastFrameId, 'frame-09');
+  storage.dispose();
+});
+
 test('onTheme receives changes via storage event when BroadcastChannel is unavailable', () => {
   const originalChannel = globalThis.BroadcastChannel;
   const originalAddEventListener = globalThis.addEventListener;

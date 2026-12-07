@@ -2,8 +2,8 @@
 
 | Step | Action | Observed | Verdict |
 |---|---|---|---|
-| 1 | `node --test tests/unit/storage.test.js` | 35/35 pass (incl. 4 new regression tests) | PASS |
-| 2 | `npm run test:unit` | 260 pass / 0 fail / 1 skipped (pre-existing dist-dependent skip) | PASS |
+| 1 | `node --test tests/unit/storage.test.js` | 38/38 pass (incl. 7 new regression tests) | PASS |
+| 2 | `npm run test:unit` | 264 pass / 0 fail / 0 skipped locally (dist/ present in worktree; CI skips that one pre-build, as in prior cycles) | PASS |
 | 3 | playwright sync+persistence-flow+theme-persistence × desktop-chromium+desktop-firefox | 28/28 pass | PASS |
 | 4 | remote CI `gate` on PR head | pending at PR opening; updated after run | PENDING |
 

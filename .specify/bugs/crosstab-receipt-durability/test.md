@@ -8,8 +8,8 @@
 
 | Check | Command | Result | Notes |
 |---|---|---|---|
-| Storage unit tests (incl. 4 new) | `node --test tests/unit/storage.test.js` | 35/35 pass | Conditional writes, equal-record dedupe, setStoryId boot fallback + switch reset |
-| Full unit suite (post-dependabot pins, `npm ci` in worktree) | `npm run test:unit` | 260 pass / 0 fail / 1 skipped | Skip = pre-existing dist-dependent test in fresh worktree |
+| Storage unit tests (incl. 4 new) | `node --test tests/unit/storage.test.js` | 38/38 pass | Conditional writes, equal-record dedupe, setStoryId boot fallback + switch reset |
+| Full unit suite (post-dependabot pins, `npm ci` in worktree) | `npm run test:unit` | 264 pass / 0 fail / 0 skipped locally | dist/ present in this worktree from prior local builds, so the pre-existing dist-dependent test executes; CI order (unit before build) skips it as before |
 | Targeted E2E | sync + persistence-flow + theme-persistence × desktop-chromium/desktop-firefox | **28/28 pass** | Observable adoption behavior unchanged |
 | Remote CI `gate` | PR head | pending at commit | Updated in evidence.md/PR after run |
 
