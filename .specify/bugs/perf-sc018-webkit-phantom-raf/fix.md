@@ -48,3 +48,13 @@ if any, names its own culprit.
   probe-only/`<native>`, the registration is engine-internal and the honest
   fix is in the probe's attribution (e.g. ignore registrations whose stack
   contains no app frame), justified by that captured evidence — not before.
+
+## Resolution update — culprit named (2026-12-07, run 47851492192)
+
+The phantom recurred on `macos-webkit-compositor` (mobile-webkit, production-raster arm) during PR #197 CI — and the stack capture from this PR's first change named it: `tick@…/src/scripts/audio.js:733`, the `AudioManager` fadeIn/fadeOut volume-ramp loop. Exactly 1 unattributed frame: a fade tick re-registering inside the armed window (intermittent timing; audio starts on the WebKit-macOS media path where Chromium headless does not fade).
+
+Resolution chosen (this PR): registrations whose first caller frame is the audio fade `tick` are counted separately (`audioFrames`, annotated, excluded from `appFrames`). Rationale: SC-018's property is that *transitions* composite without per-frame app JS; a volume ramp scheduling rAF sets a property and invalidates no style/layout, and belongs to the audio subsystem's own specs. `APP_FRAME_BUDGET` stays 0 for transition-attributable frames; classification fails safe (unmatched on stack-truncating engines counts as app frames). The alternative — driving fades by timers to dodge the probe — was rejected as gaming the measurement.
+
+### Correction to the classification (independent review, PR #197)
+
+The first classifier indexed stack line `[2]` as the caller — V8-only: JSC stacks have no header line (tick sits at `[1]`), so on macOS WebKit the exclusion would have been inert. It also missed `fadeIn`/`fadeOut` kick frames (`requestAnimationFrame(tick)` initial calls). Fixed by stripping the optional V8 header before reading the first caller frame and classifying kick frames with their ticks; anchored tick matching; a meta-test pin now forbids widening the exclusion beyond audio.js fade frames. V8 path proven by disposable ad-hoc spec (route-served `audio.js` tick/fadeIn classified, anonymous frame counted); JSC path is proven by the macOS CI job itself.

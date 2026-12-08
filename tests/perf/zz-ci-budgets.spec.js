@@ -193,6 +193,14 @@ test.describe('zz-ci perf gates fail loudly, never skip (T139)', () => {
       fps.includes('must be composited, and per-frame work from the app is what makes it stutter'),
       'the per-frame-work rejection must keep its explanatory failure message',
     ).toBe(true);
+    // The one narrow exclusion: audio-fade ticks count separately (run
+    // 47851492192 named tick@audio.js as the phantom). Pinned so the
+    // exclusion cannot quietly widen — it must stay scoped to audio.js
+    // fade frames; every other unattributed registration counts in full.
+    expect(
+      fps.includes("callerFrame.includes('audio.js:')"),
+      'the audio-fade exclusion must stay scoped to audio.js fade frames (tick/fadeIn/fadeOut first caller)',
+    ).toBe(true);
     // The frame rate is kept as evidence and must stay non-gating. If a frame-rate
     // assertion returns, the gate is measuring whatever is compositing the
     // transition, which on a Linux runner is a software rasterizer.
