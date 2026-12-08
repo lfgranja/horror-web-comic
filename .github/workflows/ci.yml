@@ -84,9 +84,8 @@ jobs:
           done
           pactl info | grep -E 'Server Name|Default Sink'
 
-      # Production gate in the exact required order declared in AGENTS.md:
-      # preflight && validate && test:unit && build:images && build && test:e2e && test:perf.
-      # Each step invokes the existing npm script (see scripts.ci in package.json).
+      # Static half of the gate. The E2E matrix runs in its own job below;
+      # `package.json` scripts.ci still chains the full required order.
       # Failure-masking shell tricks are forbidden here: the preflight
       # `scripts` check rejects any gate that swallows its exit status.
       - name: Preflight toolchain gate
@@ -169,11 +168,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright browser (${{ matrix.browser }})
         run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Provide a null audio sink for headless Firefox
-        if: matrix.browser == 'firefox'
+      - name: Provide a null audio sink for headless browsers
+        # Parity with the pre-split single job: the sink was started for every
+        # project there, and some specs poll `!paused` right after play(). The
+        # documented failure is Firefox's OnMediaSinkAudioError latching tracks,
+        # but no green run proves Chromium/WebKit are safe without a device, so
+        # the ~6 s cost stays on every leg until one does.
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
@@ -203,7 +206,7 @@ jobs:
 
   # WebKit LAYOUT gate — the narrow, fast signal for bugs that only WebKit shows.
   #
-  # The `gate` job above already runs the full five-project matrix, WebKit
+  # The `e2e` matrix above already runs the full five-project matrix, WebKit
   # included, so nothing here adds coverage it lacks. This job exists for two
   # reasons that are about feedback, not detection:
   #

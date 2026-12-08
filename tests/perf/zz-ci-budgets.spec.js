@@ -109,6 +109,22 @@ test.describe('zz-ci delivery budgets are pinned and enforced', () => {
       'the aggregator must depend on every voting job',
     ).toBe(true);
     expect(requiredJob.includes('exit $failed'), 'the aggregator must exit non-zero on failure').toBe(true);
+    expect(
+      requiredJob.includes('if [ "$result" != "success" ]; then'),
+      'the aggregator must reject anything but success',
+    ).toBe(true);
+    expect(workflow.includes('pull_request:'), 'the gate must still run on pull requests').toBe(true);
+    expect(workflow.includes('permissions:'), 'the workflow must declare least-privilege permissions').toBe(true);
+    expect(
+      workflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}"),
+      'only PR runs may be cancelled',
+    ).toBe(true);
+    expect(workflow.includes('fail-fast: false'), 'the E2E matrix must not hide failures behind fail-fast').toBe(true);
+    expect(
+      workflow.includes('paths:') || workflow.includes('paths-ignore:'),
+      'no path filter may exist anywhere in the gate workflow',
+    ).toBe(false);
+    expect(gateJob.includes('run: npm run test:e2e\n'), 'the full E2E must not also run inside gate').toBe(false);
 
     expect(workflow.includes('ci:lighthouse') || workflow.includes('lhci'), 'workflow must run the Lighthouse gate').toBe(true);
     expect(workflow.includes('playwright-report'), 'workflow must upload the Playwright report on failure').toBe(true);
