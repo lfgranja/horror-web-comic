@@ -103,6 +103,13 @@ test.describe('Esteira Automatizada de Auditoria WCAG 2.2 AAA com Axe-Core', () 
   });
 
   test('Estado 1: Repouso Canônico & Matriz Ortogonal dos 5 Temas Visuais', async ({ page }, testInfo) => {
+    // The five-theme Axe sweep is the heaviest test in the file: a cold run
+    // measured 32.9 s on this development host (2026-12-07), over the 30 s
+    // default. test.slow() triples the ceiling for this test only (90 s).
+    // It does not resolve SC-004: the spec's 10 s budget, and the contract's
+    // 30 s timeout (already inconsistent with the spec), remain exceeded and
+    // are escalated for adjudication rather than silently redefined here.
+    test.slow();
     const startTime = Date.now();
     await openPlayer(page, 'tests/fixtures/story.json', { pause: true, dismissBlocked: true });
 
