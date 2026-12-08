@@ -1,5 +1,17 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-07 21:16 — Ciclo 80/20 #5 (timeout da esteira a11y)
+
+- **Sessão:** `20261208-horror-8020-ciclo5-a11y-timeout` — título: `horror-web-comic - ciclo 80/20 #5 (timeout da esteira a11y)`. Branch `fix/a11y-audit-timeout`, worktree `.specify/queue/worktrees/a11y-audit-timeout`.
+- **Abertura (gate 0.b) [EV]:** `gh pr list --state open` → 0 PRs para `dev` ou `main`; `git worktree list` → só o checkout principal; `git stash list` → vazio; branches locais/remotas apenas `dev`/`main`; ledger sem unidade `active` (ciclo 4 `done`). PR #198 (`dev → main`) foi mesclado pelo SWE em `main` (`5bc7c91`, 2026-12-08T00:43:56Z) — o "pendente deliberado" do ciclo 4 não existe mais.
+- **Reconciliação:** `dev` é ancestral de `main` e as árvores são idênticas (`git diff --stat origin/dev origin/main` vazio). Push de fast-forward em `dev` foi rejeitado pelo ruleset `dev-pr-only` mesmo com permissão de admin; por isso não há o que reconciliar por conteúdo e o push direto foi abandonado (sem burlar gate).
+- **Decisão (Bloco 5, denominador 3125):** candidato **CORREÇÃO** timeout explícito na esteira Axe da spec 004 — impacto 3 × confiança 5 × fechamento 3 × esforço⁻¹ 5 × risco⁻¹ 5 = **1125**. Eliminados: mutirão de triagem das 48 issues (decisão humana), re-graduação R4/R7 002/005 (decisão SWE), deploy em `main` (autorização SWE).
+- **DoD:** Estado 1 da `accessibility.spec.js` deixa de falhar por timeout com o teto explícito de 90 s (`test.slow()`), sem alterar asserções; consumidor = suíte de acessibilidade local/CI; item do backlog: bug `accessibility-axe-color-contrast` (que se confirma resolvido quanto a violações, restando o timeout e o conflito de orçamento SC-004).
+- **Evidência local [EV]:** antes, `Estado 1` falhava com `Test timeout of 30000ms exceeded` (32,9 s); com `--timeout=120000` passava em 14,9 s; após `test.slow()`, a suíte completa passa (`4 passed (20.7s)`, exit 0) e o Estado 1 mede 5–15 s conforme carga. Unit 264/264 na base.
+- **SC-004:** a spec 004 exige teto de 10 s imposto por timeout, mas o contrato declara 30 s (já divergentes). O orçamento agregado excedeu (17,3 s) e não é resolvido neste ciclo; escalado ao SWE.
+- **CI remoto:** `[NV]` no momento desta nota; será observado no PR do ciclo. Não há merge em `main` nem deploy por agente.
+- **AGENTS.md:** a edição pendente desta sessão (reescrita das diretrizes do repositório) entra como subproduto neste mesmo PR, em vez de ficar solta no checkout.
+
 ## 2026-12-07 — Orquestração autônoma 80/20 (drenagem + SC-018)
 
 - **Sessão:** `20261207-horror-8020-drenagem-sc018` — título: `horror-web-comic - orquestração autônoma 80/20 (drenagem #182/#183 + SC-018 phantom rAF)`. Ledger: `.specify/queue/concurrency.jsonl` (runtime, gitignored a partir deste PR).
