@@ -74,15 +74,42 @@ test.describe('zz-ci delivery budgets are pinned and enforced', () => {
   test('CI workflow runs the full gate in order plus Lighthouse (T161)', () => {
     const workflow = readText('.github/workflows/ci.yml');
     const fps = readText('tests/perf/fps.spec.js');
-    const steps = ['npm run preflight', 'npm run validate', 'npm run test:unit', 'npm run build:images', 'npm run build', 'npm run test:e2e', 'npm run test:perf'];
+    // The gate workflow must stay always-triggered: a workflow skipped by a
+    // path filter creates no status, so a required check would stay Pending.
+    expect(workflow, 'the gate workflow must not be path-filtered').not.toMatch(/^\s+paths(-ignore)?:/m);
+    // Feature-branch pushes are covered by the pull_request run; a bare `push:`
+    // ran the whole gate twice per PR commit.
+    expect(workflow).toMatch(/push:\s*\n\s*branches: \[dev, main\]/);
+    expect(workflow.includes('concurrency:'), 'superseded PR runs must be cancellable').toBe(true);
+
+    const gateJob = workflow.slice(workflow.indexOf('  gate:'), workflow.indexOf('  e2e:'));
+    const steps = ['npm run preflight', 'npm run test:unit', 'npm run build:images', 'npm run build', 'npm run test:perf'];
     let lastIndex = -1;
     for (const step of steps) {
       // Anchor on the full `run:` line so `npm run build` does not match the
       // `npm run build:images` prefix.
-      const index = workflow.indexOf(`run: ${step}\n`);
-      expect(index, `workflow must run ${step}`).toBeGreaterThan(lastIndex);
+      const index = gateJob.indexOf(`run: ${step}\n`);
+      expect(index, `gate must run ${step}`).toBeGreaterThan(lastIndex);
       lastIndex = index;
     }
+    expect(
+      workflow.includes('run: npm run test:e2e -- --project=${{ matrix.project }}\n'),
+      'the E2E matrix must drive one project per leg',
+    ).toBe(true);
+    for (const project of ['mobile-chromium', 'mobile-webkit', 'desktop-chromium', 'desktop-firefox', 'desktop-webkit']) {
+      expect(workflow.includes(`- project: ${project}`), `E2E matrix must include ${project}`).toBe(true);
+    }
+    // The only required-check candidate must always run and inspect every leg:
+    // a job skipped because a dependency failed reports "skipped", which branch
+    // protection accepts as green.
+    const requiredJob = workflow.slice(workflow.indexOf('  ci-required:'));
+    expect(requiredJob.includes('if: always()'), 'the aggregator must always run').toBe(true);
+    expect(
+      requiredJob.includes('needs: [gate, e2e, webkit-layout-gate, macos-webkit-compositor]'),
+      'the aggregator must depend on every voting job',
+    ).toBe(true);
+    expect(requiredJob.includes('exit $failed'), 'the aggregator must exit non-zero on failure').toBe(true);
+
     expect(workflow.includes('ci:lighthouse') || workflow.includes('lhci'), 'workflow must run the Lighthouse gate').toBe(true);
     expect(workflow.includes('playwright-report'), 'workflow must upload the Playwright report on failure').toBe(true);
     expect(workflow.includes('.lighthouseci'), 'workflow must upload Lighthouse output on failure').toBe(true);
