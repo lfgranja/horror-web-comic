@@ -19,7 +19,10 @@ jobs:
     # OS between pushes this week). 24.04 is the exact image this workflow was
     # validated on.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Ceiling only: a normal run is 5-6 min. The Ubuntu mirror has been observed
+    # taking ~28 s per package, which exhausted a 60 min ceiling mid-apt while
+    # the E2E legs still finished; a finite-but-slow install should complete.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
