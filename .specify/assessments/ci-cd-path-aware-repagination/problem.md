@@ -41,7 +41,7 @@ Cada commit de PR neste repositório consome a esteira completa duas vezes (um r
 
 ## Cost of Inaction
 
-O mantenedor continua pagando ~80 runner-minutos e ~40 min de espera por commit, duas execuções concorrentes por PR, e até 10 PRs de dependabot abertos × 40 min cada. O feedback lento desencoraja mudanças pequenas e aumenta o risco de acumular trabalho em andamento. O repositório segue sem required checks configurados, então cada PR depende de revisão humana; a oportunidade de tornar o gate realmente automático e confiável fica parada. Não há custo em dólares (repo público), mas há custo real de tempo, energia e risco de deriva entre o que o CI diz e o que foi testado.
+O mantenedor continua pagando ~80 runner-minutos e ~40 min de espera por commit, duas execuções concorrentes por PR, e até 10 PRs de dependabot abertos × 40 min cada. O feedback lento desencoraja mudanças pequenas e aumenta o risco de acumular trabalho em andamento. O repositório tem `dev` sem required checks e `main` com o contexto `head-must-be-dev` (não produzido por nenhum workflow deste repo), então a automação do gate segue incompleta e cada PR ainda depende de revisão humana. a oportunidade de tornar o gate realmente automático e confiável fica parada. Não há custo em dólares (repo público), mas há custo real de tempo, energia e risco de deriva entre o que o CI diz e o que foi testado.
 
 ## Open Questions
 

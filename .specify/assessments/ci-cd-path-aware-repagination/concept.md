@@ -23,6 +23,7 @@
 - **Appetite**: small/medium (2–3 dias)
 - **Trade-offs**: Maior ganho por esforço: caminho crítico cai ~70% [INF, a medir], mantém 100% da matriz por PR e a cobertura de engines que já pegou bugs reais. Sacrifica simplicidade (5 jobs + merge de relatórios + agregador) e consome mais runners em paralelo (gratuitos em repo público). Risco: um agregador mal escrito vira falso-verde se não inspecionar `needs.*.result`.
 - **Rabbit holes**: balanceamento dos shards (um projeto WebKit pode dominar); merge de blob reports; nomes de check únicos e estáveis; `workers: 1` dentro de cada job continua necessário (o vazamento de BroadcastChannel é entre contextos no mesmo processo, não entre runners) — validar com specs de sync.
+- **Variante medida**: se a medição mostrar desequilíbrio entre projetos, usar `--shard=i/n` (o Playwright balanceia por arquivo ou teste) em vez de um job por projeto; a escolha entre as duas é medida, não assumida.
 
 ### Option C — B + gating path-aware + pesados no pós-merge/nightly
 - **Sketch**: Além de B, um job `changes` sempre executado decide dentro do workflow quais domínios rodar (`if:` por job), o agregador `always()` continua sendo o único required, PR só de docs pula a esteira pesada, e Lighthouse/macOS compositor/matriz WebKit completa migram para pós-merge em `dev`/`main` + nightly com alerta, mantendo no PR um smoke Chromium, o WebKit layout gate e a auditoria de acessibilidade. A instrução obrigatória para os demais ALVOs é redigida como artefato de decisão.
@@ -44,8 +45,8 @@ Recomendo **Option B como 80/20 imediato**: 88% do tempo está na matriz E2E, e 
 
 ## Assumptions to Validate
 
-- Os rulesets atuais não têm required checks (verificado 2026-12-08); se o SWE configurar required checks, o agregador precisa existir antes.
+- `dev` não tem required checks e `main` exige `head-must-be-dev` (contexto não produzido por este repo) [EV 2026-12-08]; o agregador é o único required check **produzido por este workflow** e não substitui contextos de governança existentes.
 - Rodar cada projeto Playwright em jobs separados não reintroduz o vazamento de progresso cross-tab (cada job é um processo; validar com `sync.spec.js`/`persistence-flow.spec.js`).
 - Runners standard do repo público seguem gratuitos, então paralelizar não gera custo em dólares.
 - O tempo de 37m22s da matriz é dominado por CPU/worker único e se distribui de forma aproveitável entre 5 jobs [INF].
-- O mantenedor aceita um agregador novo como único required check e mantém o nome estável.
+- O mantenedor aceita um agregador novo como único required check produzido pelo workflow, preservando `head-must-be-dev` em `main`, e mantém o nome estável.
