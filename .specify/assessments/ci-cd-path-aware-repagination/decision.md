@@ -10,10 +10,10 @@
 | Criterion | Rating | Justification |
 |-----------|--------|---------------|
 | Problem validity | strong | Medido neste repo: 2 runs do mesmo SHA por PR (ex.: `e363c26` 39m59s + 39m48s), `gate` de 42m24s com 88% em E2E, e um commit só de docs custando 49m03s + 58m19s [EV: gh api runs, 2026-12-08]. |
-| Evidence strength | strong | Semântica verificada em docs oficiais do GitHub (workflow pulado = Pending; job pulado = Success; dependente pulado pode false-green), com as mesmas páginas conferidas em pt/es/zh/ja/ko/de/fr/ru; ferramentas de seleção de testes e cache documentadas pelos próprios mantenedores; auditoria local do workflow com números [EV]. |
+| Evidence strength | adequate | Fatos do repositório medidos [EV] e semântica do GitHub confirmada em docs oficiais (a mesma frase de "Pending" conferida nas traduções pt/es/zh/ja/ko/de/fr/ru); porém o ganho do sharding é [INF] até ser medido, a pesquisa multilíngue não teve fontes independentes (rate limit 429) e detalhes de preço são [NV]. |
 | Value vs. inaction | strong | Ação remove ~40 min de run duplicado por commit e ~70% [INF] do caminho crítico com B, sem custo em dólares (repo público). Inação mantém ~80 runner-min por commit e ~40 min de espera, inclusive para docs-only e dependabot. |
-| Feasibility / appetite | strong | Option B tem apetite small/medium, usa recursos nativos do Playwright/GitHub e não exige dependências novas (o agregador pode ser script inline). A matriz por projeto já é comprovada pelo `webkit-layout-gate`, que invoca projetos separados. |
-| Strategic fit | strong | Não migra provider nem toca no runtime; preserva a matriz de engines que já pegou bugs reais; mantém acessibilidade e orçamentos; alinhada à constituição (performance/entrega) e não antecipa decisões de `main`/deploy. |
+| Feasibility / appetite | adequate | Option B tem apetite small/medium e usa recursos nativos do Playwright/GitHub, sem dependências novas. O `webkit-layout-gate` prova seleção por `--project` em um job, não um job por projeto, merge de blob reports ou balanceamento de shards; isso precisa ser medido no próximo ciclo. |
+| Strategic fit | strong | Não migra provider nem toca no runtime; preserva a matriz de engines que já pegou bugs reais e mantém acessibilidade/orçamentos. Precedência constitucional: o gate completo continua exigido antes de promoção a `main`/release; reduções por PR só com canário obrigatório (a constituição exige orçamentos de performance verificados antes de concluir e a matriz de navegadores testada). |
 | Risk posture | adequate | Riscos-chave identificados: agregador falso-verde sem `always()`; `paths:` no trigger required; balanceamento dos shards; cegueira se pesados saírem do PR. Mitigações: agregador que inspeciona `needs.*.result`, `paths` só como `if:` interno, medição antes/depois e canários. Ainda não provados em execução real. |
 
 ## Verdict & Rationale
@@ -32,7 +32,7 @@
 ## Phased Plan
 
 - **Fase A (agora, small):** dedupe de runs, concurrency, timeouts, cache de navegadores, unificação de apt, remoção do `validate` duplicado, `build:images` condicionado a `media-src/**`, `permissions:` mínimo e pin por SHA dos actions tocados. Canários: PR docs-only, PR com arquivo compartilhado e falha plantada.
-- **Fase B (este ciclo, small/medium):** matriz E2E em 5 jobs por projeto com `fail-fast: false` + blob/`merge-reports`; agregador `ci-required` (`if: always()`, `needs` de todos os votantes, inspeção explícita de `needs.*.result`) como único required check; medir antes/depois com os runs reais.
+- **Fase B (próximo ciclo de implementação, após `/speckit-specify`; small/medium):** matriz E2E em 5 jobs por projeto com `fail-fast: false` + blob/`merge-reports`; agregador `ci-required` (`if: always()`, `needs` de todos os votantes, inspeção explícita de `needs.*.result`) como único required check; medir antes/depois com os runs reais.
 - **Fase C (só após B estável):** gating por domínio com `changes` sempre executado, pesados em pós-merge/nightly com alerta, e canários de aceite. A instrução abaixo é o que deve ser levado aos ALVOs.
 
 ## Mandatory Instruction for ALVO Projects

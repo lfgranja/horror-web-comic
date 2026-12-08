@@ -7,20 +7,16 @@
 
 | # | Comando/ação | Saída observada | Resultado |
 |---|---|---|---|
-| 1 | `git diff --name-only origin/dev...HEAD` | 5 paths, todos em `.specify/assessments/ci-cd-path-aware-repagination/` | **PASS** |
+| 1 | `git diff --name-only origin/dev...HEAD \| grep -v '^\.specify/'` | vazio (todos os paths são `.specify/**`) | **PASS** |
 | 2 | `find .specify/assessments/ci-cd-path-aware-repagination -type f` | `intake.md`, `research.md`, `problem.md`, `concept.md`, `decision.md` | **PASS** |
 | 3 | `git diff --name-only origin/dev...HEAD -- ':!.specify'` | vazio | **PASS** |
 | 4 | Leitura de `decision.md` | `Verdict: go (faseado: B agora, C depois de estável)`; `problem.md` e `concept.md` presentes | **PASS** |
 | 5 | `npm run validate` (checkout principal @ `e363c26`, nesta sessão) | `manifest valid: story.json`; `manifest valid: o-alojamento.json`; `catalog valid` | **PASS** |
+| 6 | `gh api repos/lfgranja/horror-web-comic/branches/main/protection` | `required_status_checks.contexts: ["head-must-be-dev"]`, `strict: true`; `dev` sem required checks | **PASS** (correção do achado alto da ACR) |
 
 ```
-$ git diff --stat origin/dev...HEAD
- .../ci-cd-path-aware-repagination/concept.md       | 45 +++++++++
- .../ci-cd-path-aware-repagination/decision.md      | 56 +++++++++++
- .../ci-cd-path-aware-repagination/intake.md        | 33 +++++++
- .../ci-cd-path-aware-repagination/problem.md       | 52 +++++++++++
- .../ci-cd-path-aware-repagination/research.md      | 107 +++++++++++++++++++++
- 5 files changed, 293 insertions(+)
+$ git diff --name-only origin/dev...HEAD | grep -v '^\.specify/'
+(sem saída)
 ```
 
 ## Limitações

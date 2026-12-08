@@ -6,10 +6,16 @@
 
 ## Options
 
+### Option 0 — Não fazer nada (baseline)
+- **Sketch**: A esteira atual continua: dois runs completos por commit de PR, ~40 min de caminho crítico, sem cancelamento de runs superados e sem agregador required. O mantenedor convive com a espera e não há risco novo.
+- **Appetite**: pequeno (zero esforço)
+- **Trade-offs**: Não ganha nada; preserva 100% do comportamento atual e da cobertura. É o custo de inação medido no `problem.md` (~80 runner-minutos por commit, 49 min para um PR só de docs).
+- **Rabbit holes**: nenhum; serve de referência para comparar A/B/C.
+
 ### Option A — Higiene mínima (dedupe + micro-ganhos)
 - **Sketch**: O mantenedor deixa de pagar duas esteiras pelo mesmo commit e de esperar runs superados. O `push` passa a rodar só em `dev`/`main`, `concurrency` cancela runs antigos de PR, jobs ganham timeout, downloads de navegador são cacheados, as passadas de apt são unificadas, o `validate` duplicado sai e o `build:images` é pulado quando `media-src/` não mudou. A matriz E2E continua exatamente como está, serial, de 5 projetos.
 - **Appetite**: small (1 dia)
-- **Trade-offs**: Ganha ~40 min por commit de PR (elimina o run duplicado) e reduz desperdício de runs superados; custo de risco muito baixo, sem mudar o que é testado. Sacrifica pouco: o caminho crítico de um PR ainda é dominado pelos ~37 min da matriz E2E, e o feedback útil continua lento.
+- **Trade-offs**: Ganha ~40 runner-minutos por commit de PR (elimina o run duplicado) e reduz desperdício de runs superados; não encurta a espera do mantenedor, porque os dois runs já são concorrentes — só o sharding faz isso. Custo de risco muito baixo, sem mudar o que é testado. O caminho crítico de um PR ainda é dominado pelos ~37 min da matriz E2E, e o feedback útil continua lento.
 - **Rabbit holes**: `cancel-in-progress` cancelar um run cujo check é obrigatório (deixar o PR bloqueado); automação futura de required checks depender de nomes estáveis.
 
 ### Option B — A + matriz E2E shardada por projeto

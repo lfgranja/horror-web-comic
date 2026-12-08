@@ -9,7 +9,7 @@
 
 | # | Ação | Resultado esperado | Automatizável? |
 |---|---|---|---|
-| 1 | `git diff --name-only origin/dev...HEAD` | somente paths sob `.specify/assessments/ci-cd-path-aware-repagination/` | sim |
+| 1 | `git diff --name-only origin/dev...HEAD` | somente paths sob `.specify/**` (assessment + docs de validação) | sim |
 | 2 | Conferir a existência de `intake.md`, `research.md`, `problem.md`, `concept.md`, `decision.md` | 5 arquivos presentes | sim |
 | 3 | `git diff --name-only origin/dev...HEAD -- ':!.specify'` | vazio (nenhum arquivo de runtime/config/teste tocado) | sim |
 | 4 | Ler `decision.md` | veredito `go` e seções de handoff; `problem.md` e `concept.md` existem (pré-requisitos do go) | sim |
@@ -17,4 +17,4 @@
 
 ## Rollback
 
-Reverter o commit do PR (`git revert 8a08509`); nenhum efeito de runtime a desfazer.
+Reverter todos os commits do PR (`git revert e9af379 8a08509` ou revert do merge commit); nenhum efeito de runtime a desfazer.

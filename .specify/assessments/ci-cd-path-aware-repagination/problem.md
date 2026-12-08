@@ -33,7 +33,7 @@ Cada commit de PR neste repositório consome a esteira completa duas vezes (um r
 ## Success Metrics
 
 - Runs duplicados por commit de PR: 2 → 1 (baseline: 2 runs do mesmo SHA [EV: gh api runs, 2026-12-08]).
-- Tempo de relógio do gate obrigatório em PR: baseline 42m24s (run `47981089355`) → meta a confirmar no decide (direção: ≥50% menor, sem perder sinal).
+- Tempo de relógio do gate obrigatório em PR: baseline 39m52s–41m10s medidos nas pernas de PR (`47974972654`, `47961974067`) → meta a confirmar no decide (direção: ≥50% menor, sem perder sinal). O valor 42m24s citado em research é um push em `main`, não um PR.
 - PR só de documentação: baseline 49m03s → deve pular jobs pesados (canário de aceite).
 - Canário de falha plantada: uma quebra real introduzida no PR ainda deve reprovar o check obrigatório (garantia de que escopo não virou cegueira).
 - Zero deadlocks de required check: um PR docs-only deve conseguir mergear.
@@ -50,3 +50,4 @@ O mantenedor continua pagando ~80 runner-minutos e ~40 min de espera por commit,
 - [NEEDS CLARIFICATION] O ciclo deve entregar só o assess ou também as mudanças de workflow?
 - [NEEDS CLARIFICATION] Há tolerância para mover Lighthouse/perf/E2E completo para fora do PR?
 - [NEEDS CLARIFICATION] Quem é o aprovador distinto exigido pelo ruleset (hoje 1 aprovação) quando o agente for o autor do PR?
+- [NEEDS CLARIFICATION] O contexto required `head-must-be-dev` em `main` não é produzido por nenhum workflow deste repo: é um app externo, configuração esquecida ou decisão de admin a revisar? [NV]
