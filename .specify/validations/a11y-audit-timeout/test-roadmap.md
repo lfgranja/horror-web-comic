@@ -7,18 +7,19 @@
 
 ## Defeito reproduzido
 
-Em host mais lento que o runner de CI, a varredura Axe dos 5 temas no Estado 1
-excede o timeout padrão de 30 s de `playwright.config.js` e o teste falha por
-timeout, não por violação de acessibilidade:
+Em host de desenvolvimento mais lento (ou sob carga), a varredura Axe dos 5 temas
+no Estado 1 excede o timeout padrão de 30 s de `playwright.config.js` e o teste
+falha por timeout, não por violação de acessibilidade:
 
 - `npx playwright test tests/e2e/accessibility.spec.js --project=desktop-chromium --grep "Estado 1" --reporter=list` → `1 failed`, `Test timeout of 30000ms exceeded` (execução de 32,9 s, 2026-12-07).
 - Mesma execução com `--timeout=120000` → `1 passed` em 14,9 s, sem violações Axe.
 
 ## Correção
 
-`test.describe.configure({ retries: 0, timeout: 90_000 })` no topo do arquivo,
-com justificativa em comentário. Nenhuma asserção é alterada; o orçamento
-agregado de 10 s (SC-004) continua apenas registrado em log, como antes.
+`test.slow()` como primeira linha do Estado 1 (triplica o teto padrão: 90 s),
+com justificativa em comentário. Nenhuma asserção é alterada. Isto não resolve
+SC-004: o orçamento de 10 s (spec 004) e o timeout de 30 s (contrato) continuam
+excedidos e são escalados para decisão do SWE.
 
 ## Pré-condições
 
