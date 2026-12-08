@@ -18,7 +18,13 @@ const story = JSON.parse(
 );
 
 // Deterministic execution with zero retries ensures single-pass determinism under CI (SC-004, Finding P1)
-test.describe.configure({ retries: 0 });
+// The timeout is explicit because a cold run of the five-theme Axe sweep reaches
+// ~33 s on a slower host (measured 2026-12-07, desktop-chromium), which the 30 s
+// default in playwright.config.js turns into a spurious timeout failure with no
+// assertion involved. A warm run takes ~15 s. 90 s keeps the assertions intact
+// while leaving room for the cold path; it is not a substitute for the SC-004
+// aggregate duration budget, which is still logged and still exceeded.
+test.describe.configure({ retries: 0, timeout: 90_000 });
 
 // Suite-level artifact collection for post-run byte ceiling and structural integrity audit (SC-006, Finding P1)
 const collectedArtifacts = [];
