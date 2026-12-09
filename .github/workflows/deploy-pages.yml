@@ -54,9 +54,15 @@ jobs:
         # (.github/workflows/ci.yml, "Install system media tools").
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
+      - name: Build media variants
+        # Regenerate assets/ from the committed masters so the published
+        # site always matches media-src/ (ACR PR #212 A3: the CI gate
+        # regenerates in-runner without comparing against the committed
+        # assets, so skipping this could publish stale variants).
+        run: npm run build:images
+
       - name: Production build
-        # Validates manifests and enforces budget.json; assets/ is
-        # committed, so build:images is not needed here.
+        # Validates manifests and enforces budget.json.
         run: npm run build
 
       - name: Upload Pages artifact

@@ -8,6 +8,7 @@
 
 - Worktree `.specify/queue/worktrees/pages-deploy` a partir de `origin/dev` @ `bd65433`; `npm ci` feito.
 - Repo público (runners standard gratuitos); `dist/` ~2 MB (teto Pages 1 GB).
+- **Pré-condição do SWE antes do primeiro run em `main`:** Settings → Pages → Source = GitHub Actions (uma vez; sem isso o passo Configure Pages falha — ACR B1 no PR #212).
 
 ## Passos
 
