@@ -1,11 +1,21 @@
 # STATE.md — horror-web-comic
 
+<## 2026-12-09 06:44 — Ciclo 80/20 #10 (enforcement ci-trailers: gate falso-verde)
+
+- **Sessão:** `20261209-horror-8020-ciclo10-trailers-gate` — título: `horror-web-comic - ciclo 80/20 #10 (enforcement ci-trailers)`. Branch `fix/ci-trailers-enforcement`, worktree `.specify/queue/worktrees/ci-trailers`.
+- **Abertura/drenagem [EV 06:44-04:00]:** limpo em `dev@19be3cd`; PR #211 preservado aguardando aprovação do SWE (veredito R4/R7 — sem bypass simulado; worktree intocada); PR #214 GREEN escalado (fila SWE); herança: nenhuma além das unidades próprias registradas. Lights-out segue recusado (preflight ciclo 9) — sessão atendida.
+- **Decisão (Bloco 5, denominador 3125):** **GOVERNANÇA corretiva** do falso-verde demonstrável — o step "Tier A review enforcement" do job `gate` executava `scripts/ci-trailers.mjs` sem `main` (exit 0 fazendo nada) [EV]. Score: impacto 5 × confiança 4 × fechamento 4 × esforço⁻¹ 3 × risco⁻¹ 3 = **720**. Consumidor: todo commit futuro que toque `media-src/` (autores + job `gate`). Eliminados: placeholders irmãos (escopo próprio, próximo ciclo), F20 (adjudicação de produto do SWE), Fase C (aguarda required-checks estabilizarem com o ciclo 9).
+- **DoD:** `node scripts/ci-trailers.mjs` valida fail-closed (trailers + review `approve` + proveniência) commits `media-src/` pós-base forward-only `19be3cd`, com testes reais T022 em repo git temporário substituindo o placeholder; prova = suíte nova 10/10 + CLI exit 1 em fixture/range violadora + CI do PR verde no head exato; fecha subitens das issues #64/#47/#40.
+- **Evidência local [EV]:** testes 10/10; bare OK `(19be3cd..HEAD)`; range explícita sobre `32fea4b` falha nomeando o commit (pré-base grandfathered só no range padrão).
+- **Nota de ancoragem:** a entrada do ciclo 9 está apenas no branch do PR #211 (ainda não mergeado); este STATE em `dev` saltava do ciclo 8 para cá — a consolidação dos dois ocorre quando o #211 mergear.
+
 ## 2026-12-09 00:00 — Ciclo 80/20 #9 (entrevista de desbloqueio SWE + execução das decisões)
 
 - **Sessão:** `20261209-horror-8020-ciclo9-desbloqueio` — título: `horror-web-comic - entrevista de desbloqueio SWE + fila de execução`. Worktree `.specify/queue/worktrees/r4r7-regrade`, branch `fix/r4r7-regrade-002-005` (esta unidade); demais unidades na fila abaixo.
 - **Abertura [EV 2026-12-09T00:00-04:00]:** PR #210 já **MERGED pelo SWE** (03:49:34Z, `120bede`); `main`≡`dev` em árvore; 0 PRs abertos; 47 issues abertas; checkout limpo.
 - **Entrevista clarify (6 decisões do SWE, uma por vez, com pesquisa primária):** D1 required checks em `dev` = `ci-required`+`sdd-gate` — **executada** via ruleset `dev-pr-only` (PUT preservando regras/bypass; verificado GET) [EV]; D2 deploy = GitHub Pages via Actions (PR do workflow na fila); D3 re-graduar R4/R7 002+005 **já** (esta unidade: drafts + baseline, veredito na aprovação do SWE no PR); D4 SC-004 emendar p/ ≤30s/projeto alinhado (spec+contrato+código, PR próprio na fila); D5 varredura das 47 issues com evidência **autorizada** (subagent dedicado, fecha só o comprovado); D6 evidência humana real agendada pelo SWE p/ a 001 — exceção renovada até **2027-01-30** no baseline deste PR.
 - **Fila de execução do ciclo:** (a) este PR de re-grade (baseline vencia 2026-12-11); (b) PR do workflow Pages; (c) PR SC-004; (d) varredura de issues (paralela, sem paths de repo); (e) protocolos/listas da evidência humana preparados quando o SWE agendar.
+- **Consolidação 2026-12-09 (ciclo 10):** conflito de merge no topo do STATE resolvido preservando as entradas dos ciclos 9 e 10 (diff 3-way explícito); o conteúdo substantivo do PR (validate/release 002+005, baseline) não conflitou.
 
 ## 2026-12-08 22:01 — Ciclo 80/20 #8 (cobertura DPR>1 ausente T021)
 
