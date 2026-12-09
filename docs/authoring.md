@@ -14,7 +14,9 @@ vectorcraft-cli (version unknown — binary unavailable in this environment; fal
 
 ## Rastreabilidade
 
-Trailers: Authored-With, Reviewed-By. Sidecar .json. Forward-only base via git merge-base.
+Trailers: `Authored-With: <tool> <version>` e `Reviewed-By: <nome>` em todo commit que toca `media-src/`; sidecar `.json` com proveniência concordante e `review.decision: approve`. Enforcement fail-closed: `node scripts/ci-trailers.mjs` (passo do job `gate` no CI; localmente ele valida o range resolvido — `GIT_RANGE` explícito para auditorias).
+
+**Forward-only base:** `19be3cd3098ba7130dc12c47bf6e6b92413da2cc` — o `git merge-base HEAD origin/dev` no momento da implementação do enforcement (2026-12-09, T036). Commits anteriores a essa base são grandfathered (ex.: `32fea4b`, deleção de JPGs pré-enforcement, sem trailers — não revalidados). A base é uma constante em `scripts/ci-trailers.mjs` (`FORWARD_ONLY_BASE`); movê-la é decisão registrada aqui, nunca retroativa silenciosa.
 
 ## Licenciamento MIT
 
