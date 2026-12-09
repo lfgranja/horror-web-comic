@@ -10,7 +10,7 @@
 
 | Check | Command / action | Result | Notes |
 |-------|------------------|--------|-------|
-| Spec de trailers (novo) | `node --test tests/unit/artcraft-trailers.test.js` | PASS 10/10 | fixtures git temporárias reais |
+| Spec de trailers (novo) | `node --test tests/unit/artcraft-trailers.test.js` | PASS 18/18 | fixtures git temporárias reais (incl. regressões ACR rodadas 1–2: multi-commit, deleções/rename simétricos, range de push) |
 | CLI sem trailers (fixture) | subprocesso com `GIT_RANGE=HEAD~1..HEAD` em repo temporário | exit 1, `missing Authored-With trailer` | T040 |
 | CLI com trailers completos | idem, commit bom | exit 0, `ci-trailers: OK` | |
 | Bare na worktree do PR | `node scripts/ci-trailers.mjs` | exit 0 `OK (19be3cd..HEAD)` | range padrão forward-only |

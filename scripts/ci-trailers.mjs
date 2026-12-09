@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validateSidecarSchema } from './sidecar.mjs';
@@ -57,6 +58,20 @@ export function resolveRange(options = {}) {
   if (options.range) return options.range;
   if (process.env.GIT_RANGE) return process.env.GIT_RANGE;
   if (!process.env.GITHUB_BASE_REF && process.env.GITHUB_EVENT_NAME === 'push') {
+    // Actions push payload carries before/after SHAs: validate every
+    // commit the push introduced. Fall back to HEAD^1..HEAD when the
+    // payload is unavailable (e.g. local invocation with push env set).
+    const eventPath = process.env.GITHUB_EVENT_PATH;
+    if (eventPath) {
+      try {
+        const payload = JSON.parse(readFileSync(eventPath, 'utf8'));
+        const before = payload.before;
+        const after = payload.after;
+        if (before && after && !/^0+$/.test(before)) return `${before}..${after}`;
+      } catch {
+        // fall through to the single-commit range
+      }
+    }
     return 'HEAD^1..HEAD';
   }
 
@@ -132,14 +147,21 @@ export function validateCommitTrailers(range, options = {}) {
     const masters = changed.filter((f) => f.startsWith('media-src/') && /\.(svg|png|jpe?g|wav)$/i.test(f));
     for (const master of masters) {
       const sibling = master.replace(/\.[^.]+$/, '.json');
-      if (!existsAtCommit(sibling)) {
+      const masterHere = existsAtCommit(master);
+      const sidecarHere = existsAtCommit(sibling);
+      if (masterHere && !sidecarHere) {
         throw new Error(`commit ${hash}: media-src master ${master} has no sidecar ${sibling} at this commit`);
       }
+      if (!masterHere && sidecarHere) {
+        throw new Error(`commit ${hash}: media-src master ${master} deleted but sidecar ${sibling} remains (orphan)`);
+      }
     }
-    const orphanSidecars = changed.filter((f) => f.startsWith('media-src/') && f.endsWith('.json')).filter((f) => {
-      const stem = f.replace(/\.json$/, '');
-      return !['.svg', '.png', '.jpg', '.jpeg', '.wav'].some((ext) => existsAtCommit(stem + ext));
-    });
+    const orphanSidecars = changed
+      .filter((f) => f.startsWith('media-src/') && f.endsWith('.json') && existsAtCommit(f))
+      .filter((f) => {
+        const stem = f.replace(/\.json$/, '');
+        return !['.svg', '.png', '.jpg', '.jpeg', '.wav'].some((ext) => existsAtCommit(stem + ext));
+      });
     if (orphanSidecars.length > 0) {
       throw new Error(`commit ${hash}: orphan sidecar(s) without master at this commit: ${orphanSidecars.join(', ')}`);
     }

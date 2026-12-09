@@ -15,7 +15,7 @@
 
 ## Expected behavior
 
-Conforme o contrato T036 (issue #64) e T022 (spec 003): validação **fail-closed** para commits que tocam `media-src/` a partir da base forward-only — trailers `Authored-With`/`Reviewed-By` presentes, bloco `review` do sidecar com `decision: approve`, e concordância de proveniência trailer↔sidecar (tool/version normalizados). Detecção de sidecar órfão permanece delegada ao gate `build:images` (não revalidar aqui).
+Conforme o contrato T036 (issue #64) e T022 (spec 003): validação **fail-closed** para commits que tocam `media-src/` a partir da base forward-only — trailers `Authored-With`/`Reviewed-By` presentes, bloco `review` do sidecar com `decision: approve`, e concordância de proveniência trailer↔sidecar (tool/version normalizados). Detecção de sidecar órfão permanece delegada ao gate `build:images` (não revalidar aqui). **[Correção pós-ACR 2026-12-09:** essa delegação era falsa na prática (`findOrphanSidecars` sem caller runtime; `verifySidecar` no-op sem sidecar) — os checks de órfão/master-sem-sidecar foram implementados no loop de `ci-trailers` (ver fix.md).**]**
 
 ## Preserved behavior (declaração pré-fix)
 

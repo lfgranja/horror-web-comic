@@ -28,7 +28,8 @@
 
 ## Local verification
 
-- `node --test tests/unit/artcraft-trailers.test.js`: **10/10 PASS** [EV]
+- `node --test tests/unit/artcraft-trailers.test.js`: **18/18 PASS** [EV] (10 originais + regressões ACR R1/R2)
+- **Correções da ACR rodada 2**: deleções legítimas (master+sidecar juntos, rename de ambos) passavam a falhar "has no sidecar" — a checagem virou simétrica por existência no commit dos dois lados (master presente exige sidecar; master deletado com sidecar retido é órfão); range de push passo a usar `before..after` do payload do evento quando disponível (fallback `HEAD^1..HEAD`).
 - Bare `node scripts/ci-trailers.mjs` na worktree: `OK (19be3cd..HEAD)` exit 0 [EV]
 - `GIT_RANGE="32fea4b^..32fea4b" node scripts/ci-trailers.mjs`: exit 1 `missing Authored-With trailer` [EV] — o validator morde quando o range o alcança
 

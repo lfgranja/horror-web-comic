@@ -200,6 +200,60 @@ test('changed sidecar without a master at the commit is an orphan and fails', ()
   );
 });
 
+test('deleting master and sidecar together with trailers passes (ACR R2 regression)', () => {
+  const dir = makeRepo();
+  writeMedia(dir);
+  commitMedia(dir, GOOD_TRAILERS);
+  git(dir, 'rm', '-q', 'media-src/frames/frame-01.svg', 'media-src/frames/frame-01.json');
+  git(dir, 'commit', '-q', '-m', 'chore: remove frame with trailers\n\nAuthored-With: vectorcraft-cli 0.13.1\nReviewed-By: Test Reviewer\n');
+  assert.doesNotThrow(() => validateCommitTrailers('HEAD~1..HEAD', { cwd: dir }));
+});
+
+test('deleting only the master (orphan sidecar retained) fails', () => {
+  const dir = makeRepo();
+  writeMedia(dir);
+  commitMedia(dir, GOOD_TRAILERS);
+  git(dir, 'rm', '-q', 'media-src/frames/frame-01.svg');
+  git(dir, 'commit', '-q', '-m', 'chore: remove master only\n\nAuthored-With: vectorcraft-cli 0.13.1\nReviewed-By: Test Reviewer\n');
+  assert.throws(
+    () => validateCommitTrailers('HEAD~1..HEAD', { cwd: dir }),
+    /orphan/
+  );
+});
+
+test('renaming master and sidecar together passes', () => {
+  const dir = makeRepo();
+  writeMedia(dir);
+  commitMedia(dir, GOOD_TRAILERS);
+  git(dir, 'mv', 'media-src/frames/frame-01.svg', 'media-src/frames/frame-09.svg');
+  git(dir, 'mv', 'media-src/frames/frame-01.json', 'media-src/frames/frame-09.json');
+  git(dir, 'commit', '-q', '-m', 'chore: rename frame\n\nAuthored-With: vectorcraft-cli 0.13.1\nReviewed-By: Test Reviewer\n');
+  assert.doesNotThrow(() => validateCommitTrailers('HEAD~1..HEAD', { cwd: dir }));
+});
+
+test('resolveRange uses the push event before..after range when payload exists', () => {
+  const dir = makeRepo();
+  const payloadPath = path.join(dir, 'event.json');
+  fs.writeFileSync(payloadPath, JSON.stringify({ before: 'a'.repeat(40), after: 'b'.repeat(40) }));
+  const saved = {
+    event: process.env.GITHUB_EVENT_NAME,
+    path: process.env.GITHUB_EVENT_PATH,
+    range: process.env.GIT_RANGE,
+    base: process.env.GITHUB_BASE_REF
+  };
+  process.env.GITHUB_EVENT_NAME = 'push';
+  process.env.GITHUB_EVENT_PATH = payloadPath;
+  delete process.env.GITHUB_BASE_REF;
+  delete process.env.GIT_RANGE;
+  try {
+    assert.equal(resolveRange({ cwd: dir }), `${'a'.repeat(40)}..${'b'.repeat(40)}`);
+  } finally {
+    for (const [k, v] of [['GITHUB_EVENT_NAME', saved.event], ['GITHUB_EVENT_PATH', saved.path], ['GIT_RANGE', saved.range], ['GITHUB_BASE_REF', saved.base]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
+
 test('resolveRange uses HEAD^1..HEAD in push-event context', () => {
   const prev = process.env.GITHUB_EVENT_NAME;
   const prevRange = process.env.GIT_RANGE;
