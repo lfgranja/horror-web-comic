@@ -1,5 +1,15 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-08 22:01 — Ciclo 80/20 #8 (cobertura DPR>1 ausente T021)
+
+- **Sessão:** `20261208-horror-8020-ciclo8-dpr-coverage` — título: `horror-web-comic - ciclo 80/20 #8 (cobertura DPR>1 ausente T021)`. Branch `fix/artcraft-dpr-coverage`, worktree `.specify/queue/worktrees/dpr-coverage`.
+- **Abertura (0.b) [EV]:** checkout limpo em `dev` @ `caf1e90` (= `origin/dev`); sem stash/worktrees/branches extras; **0 PRs para `dev`**; único PR aberto #208 (`dev → main`, head `caf1e90`) RED apenas por `macos-webkit-compositor` CANCELLED sem runner (`runner_id=0`, 2 runs) com `ci-required` FAILURE consequente — babysitter read-only confirmou 16/20 SUCCESS sem falha de código. **Rerun do run do PR (48125669201, attempt 3) obteve runner e `macos SUCCESS` + `ci-required SUCCESS`** [EV `gh api …/runs/48125669201/jobs`]; promoção segue escalada ao SWE (aprovação humana + `head-must-be-dev` fantasma; agente não mescla `main`). FONTE_FACTORY ao vivo `be1703e9` suja (prompt registrava `b1deab1`) — nada importado.
+- **Decisão (Bloco 5, denominador 3125):** candidato **CORREÇÃO** T021/FR-009 do spec 003 — a task está `[x]` em `tasks.md` (e T034 idem) mas `tests/e2e/artcraft-dpr.spec.js` **nunca existiu** (`git log --all` vazio; único ausente entre 20 paths citados; zero `deviceScaleFactor` na suíte) [EV]. Score: impacto 3 × confiança 5 × fechamento 3 × esforço⁻¹ 5 × risco⁻¹ 4 = **900**. Eliminados: BF-04 Fase C (pré-condição "B estável" não cumprida), BF-16 residuais storage (aceitos, baixo impacto), BF-05 dedupe promoção (solução incerta), latch de áudio (experimento refutado e registrado), auditoria das 48 issues (GOVERNANÇA/triagem humana BF-12); archify validado `ok:true` ×2 mas re-finalizar é REFINAMENTO sem pergunta nomeada (0.9).
+- **DoD:** `tests/e2e/artcraft-dpr.spec.js` existe e passa — manifesto de produção sem candidato `srcset` mais largo que o quadro e render DPR 2 sem imagem quebrada com intrínseco do selecionado ≤1200px; consumidor = matriz `npm run test:e2e`/jobs `e2e` do CI e a verificação T034; fecha o subitem T021/T034 da issue #38 (BF-12) com evidência.
+- **Desvio de medição vs. T021 literal [EV]:** `#frame-image` reporta `naturalWidth=1280` em DPR 1 e 2 (resolução de `sizes="100vw"` no viewport 1280); o intrínseco do selecionado é 1200×800 por load direto, `ffprobe` e `sharp`. O spec assevera o teto sobre o recurso selecionado (intenção preservada, desvio em `fix.md` do bug).
+- **Evidência local [EV]:** chromium mobile+desktop 4/4, firefox desktop 2/2, red demonstrável com candidato 1600w injetado e restaurado, unit 263 pass + 1 skip, `degradation-production` 4/4. WebKit local [NV]: WPE não lança no host (`LIBJPEG_8.0 not found`, ESC-003) — venue = CI do PR.
+- **Venue (0.8):** GitHub Actions (repo público) para a matriz completa; local só Chromium/Firefox focado.
+
 ## 2026-12-08 09:15 — Ciclo 80/20 #7 (otimização CI/CD, Fase A+B)
 
 - **Sessão:** `20261208-horror-8020-ciclo7-ci-opt` — título: `horror-web-comic - otimizacao CI/CD fase A+B`. Branch `ci/phase-a-shard-e2e`, worktree `.specify/queue/worktrees/ci-optimization`.
