@@ -9,6 +9,7 @@
 - **Desvio de medição vs. T021 literal [EV]:** `#frame-image` reporta `naturalWidth=1280` em DPR 1 e 2 (resolução de `sizes="100vw"` no viewport 1280); o intrínseco do selecionado é 1200×800 por load direto, `ffprobe` e `sharp`. O spec assevera o teto sobre o recurso selecionado (intenção preservada, desvio em `fix.md` do bug).
 - **Evidência local [EV]:** chromium mobile+desktop 4/4, firefox desktop 2/2, red demonstrável com candidato 1600w injetado e restaurado, unit 263 pass + 1 skip, `degradation-production` 4/4. WebKit local [NV]: WPE não lança no host (`LIBJPEG_8.0 not found`, ESC-003) — venue = CI do PR.
 - **Venue (0.8):** GitHub Actions (repo público) para a matriz completa; local só Chromium/Firefox focado.
+- **Fechamento do ciclo 8:** PR #209 com CI **GREEN integral no head `3555079`** (run 48211707115: `gate`, `webkit-layout-gate`, `macos-webkit-compositor` com runner imediato, as 5 legs `e2e` — WebKit incluso, encerrando o [NV-local] do host — `ci-required` SUCCESS; `sdd-gate` run 48211707064 SUCCESS) [EV babysitter read-only 2026-12-08T22:29-04:00]. ACR rodada 1 PASS advisory sem blockers; advisories baixos aplicados em `3555079`. **Subitem T021/T034 da issue #38 FECHADO** (entregável + execução que as tasks declaram). Este commit de fechamento é só documental (evidence/STATE); o merge ocorre após reobservação do verde no novo head exato. Promoção `dev → main` do incremento via PR #208 atualizado e escalado ao SWE; deploy em `main` segue não configurado [EV].
 
 ## 2026-12-08 09:15 — Ciclo 80/20 #7 (otimização CI/CD, Fase A+B)
 

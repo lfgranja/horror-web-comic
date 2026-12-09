@@ -13,7 +13,8 @@
 | 3 | injeção temporária de candidato `1600w` em `src/data/story.json` + reexecução do passo 1 | teste **falha** na cópia mutada; `git checkout -- src/data/story.json` restaura (árvore limpa) | PASS (red demonstrável) | terminal |
 | 4 | `npm run test:unit` | 263 pass, 1 skipped, 0 fail (175s) | PASS | terminal |
 | 4b | `npx playwright test tests/e2e/degradation-production.spec.js --project=desktop-chromium` | 4/4 verdes | PASS | terminal |
-| 5 | CI remota do PR (checks no head exato) | [NV] — observado após abertura do PR; atualizado antes do merge | PENDING | URLs no corpo do PR |
+| 5 | CI remota do PR (checks no head exato) | head `3555079684438418fa4954799ece7b9430dbb3c0`: `gate`, `webkit-layout-gate`, `macos-webkit-compositor` (runner imediato), 5 legs `e2e`, `ci-required`, `sdd-gate` — todos SUCCESS, run https://github.com/lfgranja/horror-web-comic/actions/runs/48211707115 + https://github.com/lfgranja/horror-web-comic/actions/runs/48211707064 (babysitter read-only, 2026-12-08T22:29-04:00) | PASS | URLs dos jobs no comentário de fechamento do PR |
+| 6 | ACR independente (0.4) | rodada 1 PASS advisory (`ses_da76bfed4ffe68RWbRm0hhgFTz`), sem blockers; advisories baixos (guardas anti-vacuidade, nit de roadmap) aplicados em `3555079` e revalidados local 4/4 | PASS | https://github.com/lfgranja/horror-web-comic/pull/209#issuecomment-7537950777 |
 
 ## Desvio de medição (T021 literal vs. intenção)
 
