@@ -1,5 +1,13 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-09 10:48 — Ciclo 80/20 #13 (emenda F20 + story-metadata real)
+
+- **Sessão:** `20261209-horror-8020-ciclo13-f20-metadata` — título: `horror-web-comic - ciclo 80/20 #13 (emenda F20 + story-metadata)`. Branch `fix/f20-amendment-metadata`, worktree `.specify/queue/worktrees/f20-amend`.
+- **Abertura/drenagem [EV 10:48-04:00]:** limpo em `dev@37ada54` (pós-#220); PR #219 já **MERGED pelo SWE** (`f20274e`, 12:05Z) — deploy em `main` falhou no gate do ambiente `github-pages` pela 3ª vez (build SUCCESS, deploy rejeitado sem steps; anotação explícita do GitHub) — ação SWE pendente: incluir `main` nos deployment branches e reexecutar os jobs falhos (run 48328159202); PR #211 segue aguardando aprovação (GREEN @`021bbeb` pós-rerun do flake de áudio; novo conflito de STATE provável na aprovação — entradas 12/11/10/9 a preservar).
+- **Decisão do SWE (opção A, colada na abertura):** emendar o F20 — fórmula de permanência só para texto na tela; narração fora; manter `alt ≠ description`, `alt ≤ 125`, piso de 500ms. Score do ciclo (denominador 3125): impacto 3 × confiança 5 × fechamento 4 × esforço⁻¹ 4 × risco⁻¹ 5 = **1200**.
+- **DoD:** textos normativos emendados com nota datada (authoring-accessibility, spec clarificação+FR-009, tasks T022c); `story-metadata.test.js` real verde nos 2 manifestos do catálogo (incl. property de piso invariante); fecha #42; issue #74 (T015b) reconciliada por evidência cruzada às suítes existentes.
+- **Evidência local [EV]:** dados atuais passam na regra emendada (alt 59–83, durationMs 3100–3500 ≥ 500); suíte nova 5/5 após remover EOF residual que corrompia `property-helpers.mjs` (import quebrava — nunca importado antes).
+
 ## 2026-12-09 09:39 — Ciclo 80/20 #12 (testes spec003 fatia 2: build-gates/absence/authoring)
 
 - **Sessão:** `20261209-horror-8020-ciclo12-slice2-tests` — título: `horror-web-comic - ciclo 80/20 #12 (testes spec003 fatia 2)`. Branch `fix/spec003-gate-tests-slice2`, worktree `.specify/queue/worktrees/spec003-slice2`.
