@@ -74,7 +74,7 @@ Hashes **reverificados em 2026-12-09** (`sha256sum` sobre os masters atuais — 
 
 - **Versão da Constituição**: **2.1.0** (Ratificada 2026-09-23; Última emenda 2026-10-18) — vigente, **sem alteração neste refresh**.
 - **Pinos vigentes de fidelidade** (`scripts/delivery-fidelity.mjs`, emendados na SC-007a em 2026-12-09, ciclos 11/14): `ssimStandard: 0.90`, `ssimLight: 0.85` (warn-only), `psnrFloor: 20 dB`. A versão anterior desta atestação afirmava espelho estrito `{0.95, 0.90, 30 dB}` — **incorreto hoje**; corrigido aqui.
-- **Mirror Verification (C10)**: **reverificado em 2026-12-09** — após o alinhamento de `plan.md` (linhas 37/76) aos pinos emendados neste mesmo PR, nenhum espelho vivo afirma os valores antigos como vigentes (grep por `0.95`/`30 dB` nos textos normativos toca apenas registros históricos datados).
+- **Mirror Verification (C10)**: **reverificado em 2026-12-09** — após o alinhamento de `plan.md` (linhas 37/76) aos pinos emendados neste mesmo PR, os textos normativos tocados por esta atestação (`spec.md` SC-007a, `plan.md`, `docs/authoring.md`) não afirmam os valores antigos como vigentes. Restam menções históricas datadas (ex.: clarificações Q&A do spec registrando a pergunta original) e o drift da constituição abaixo — ambos explicitamente classificados, não como piso vigente.
 - **Exceção Tier B light (documentada)**: variantes `-light-*` são warn-only (SSIM < 0.85 apenas avisa) — desvio deliberado ao Princípio IV, registrado na SC-007a; variantes standard permanecem fail-fast.
 - **Drift conhecido (DEFER)**: o texto do Princípio IV da constituição ainda declara `SSIM ≥ 0,95 / PSNR ≥ 30 dB`. Pelas regras de precedência vigentes, código + incidente provado prevalecem até a emenda constitucional (portaria própria do SWE) — esta atestação **não** alega espelho com a constituição neste ponto.
 
@@ -93,6 +93,10 @@ Hashes **reverificados em 2026-12-09** (`sha256sum` sobre os masters atuais — 
 | **WebKit local neste host** | Tool gap | **Mitigado via CI** | Lançamento headless local do WebKit falha neste host Fedora (ESC-003); a matriz de 5 projetos roda no CI (incl. compositor macOS-15). |
 | **Mudança de versão do tooling** | Risco técnico | **Mitigado** | Allow-list validada mecanicamente (T011b + probe T023a medido); ao trocar o binário de autoria, revalidar contra o primeiro export correspondente (cadência em `docs/authoring.md` §Critérios). |
 | **Validação YAML em CI** | Dependência | **Documentado** | `js-yaml` transitiva quando presente; fallback de revisão manual documentado em `docs/authoring.md`. |
+
+### Addendum 2026-12-09 (ciclo 17) — nits ACR PR #228
+
+Correções documentais dos 4 nits baixos (não-bloqueantes) registrados na revisão independente do PR #228: (1) §Licenciamento/T039 em `docs/authoring.md` agora registra explicitamente o escopo por app (vectorcraft = único autor dos masters; único `ASSETS.md` no host) e o fallback #65 antes de usar outro app da suíte; (2) a frase “nomes aparecem só em docs” foi estreitada para referência nominativa (docs, nomes de testes/spec internos, proveniência de sidecar), nunca asset de marca redistribuído; (3) §5 deste atestado esclarece o escopo da varredura de espelho (textos normativos tocados por este atestado; menções históricas datadas e drift da constituição permanecem classificados, não como piso vigente); (4) `docs/authoring.md` referencia `docs/authoring-accessibility.md` (companheiro, não duplicado), sanando a omissão do mapa de completude do #63. Nenhum gate técnico reaberto.
 
 ---
 
