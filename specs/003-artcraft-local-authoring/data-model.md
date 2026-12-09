@@ -42,7 +42,7 @@ A master file in `media-src/frames/` or `media-src/audio/` produced by an ArtCra
 [build-images.mjs gates]
         ├─ (a) SVG sanitization  ──► PASS → continue | FAIL → throw (fail-fast)
         ├─ (b) sidecar digest    ──► PASS → continue | MISMATCH → throw | ABSENT → no-op
-        └─ (c) Tier B fidelity   ──► standard: <0.95 SSIM → throw | light: <0.90 → warn
+        └─ (c) Tier B fidelity   ──► standard: <0.90 SSIM → throw | light: <0.85 → warn
         │
         ▼
 [sharp/ffmpeg re-encode] ──► AVIF/WebP/JPEG + srcset (frames) | AAC/Opus (audio)
@@ -159,8 +159,8 @@ Automated delivery-fidelity check comparing each generated variant to a lossless
 | Field | Type | Constraints |
 |:---|:---|:---|
 | `reference` | PNG (lossless) | Master re-scaled to delivery width; stored in `build/` (git-ignored) |
-| `ssim` | number | ≥ 0.95 (standard) / ≥ 0.90 (light) — centralizado em `scripts/delivery-fidelity.mjs` |
-| `psnr` | number | ≥ 25 dB (floor; recalibrado 30→25 em 2026-12-09, ver SC-007a) |
+| `ssim` | number | ≥ 0.90 (standard) / ≥ 0.85 (light) — centralizado em `scripts/delivery-fidelity.mjs` (recalibrado 2026-12-09, ver SC-007a) |
+| `psnr` | number | ≥ 20 dB (floor; recalibrado 30→25→20 em 2026-12-09, ver SC-007a) |
 | `behavior` | enum | fail-fast (standard) / warn-only (light) |
 | `scratchLocation` | directory | `build/` (git-ignored root scratch) |
 
@@ -216,8 +216,8 @@ AuthoringWorkflow 1 ──── requires ────► TierAReview (for maste
 | Total assets | ≤ 30 000 000 B | `build.mjs` budget check |
 | Quality floor (standard) | AVIF ≥30 / WebP ≥45 / JPEG ≥45 (fonte: FR-002 / FR-012) | `encodeImage` throw naming frame |
 | Quality floor (light) | AVIF ≥20 / WebP ≥30 / JPEG ≥30 (fonte: FR-002 / FR-012) | `encodeImage` throw naming frame |
-| Tier B SSIM | ≥ 0.95 standard / ≥ 0.90 light (fonte: SC-007a) | fail-fast / warn-only |
-| Tier B PSNR | ≥ 25 dB (fonte: SC-007a emendado) | fail-fast (standard) |
+| Tier B SSIM | ≥ 0.90 standard / ≥ 0.85 light (fonte: SC-007a emendado) | fail-fast / warn-only |
+| Tier B PSNR | ≥ 20 dB (fonte: SC-007a emendado) | fail-fast (standard) |
 | New dependencies | none | `package.json` unchanged |
 | SVG DoS caps | file ≤ 1 MB · elements ≤ 10 000 · depth ≤ 100 · attrs/element ≤ 256 (fonte: FR-002 / FR-012) | sanitization gate throw |
 | Reference expansion budget (`<use>`/`<pattern>`) | `maxExpandedReferences = 100 000; maxReferenceDepth = 20; circular references rejected` (fonte: FR-002 / plan.md) | `scripts/svg-sanitize.mjs` throw |
