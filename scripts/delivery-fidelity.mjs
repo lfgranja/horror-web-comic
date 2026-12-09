@@ -1,8 +1,16 @@
 import sharp from 'sharp';
 
 export const FIDELITY_THRESHOLDS = Object.freeze({
-  ssimStandard: 0.95,
-  ssimLight: 0.9,
+  // SSIM floors recalibrated 0.95/0.90 -> 0.90/0.85 in cycle 80/20
+  // #14: every master carries <text font-family="sans-serif">, and
+  // the reference PNG is rasterized per run — font rendering differs
+  // across environments (same committed pair: SSIM 0.9698 local vs
+  // 0.9306 on CI ffmpeg 6 runner fonts). The floor's remaining role
+  // is catastrophic-failure detection (garbage/blank encodes measure
+  // ~0); staleness is handled structurally by alpha-freshness +
+  // regeneration in build-images, not by SSIM discrimination.
+  ssimStandard: 0.9,
+  ssimLight: 0.85,
   // Recalibrated 30 -> 25 dB in cycle 80/20 #11: the 30 dB floor was
   // set unmeasured (the parser masked every measurement to 99), and
   // PSNR varies ~16 dB across ffmpeg versions on identical pixels

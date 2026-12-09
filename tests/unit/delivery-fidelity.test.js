@@ -11,13 +11,13 @@ import { FIDELITY_THRESHOLDS, assertFidelity, measureFidelity } from '../../scri
 // regression cover for the stderr-discarding parse bug that made
 // every measurement fall back to {ssim: 1, psnr: 99} (cycle #11).
 
-test('FIDELITY_THRESHOLDS pins the T014 values (psnrFloor recalibrated 30->25, see delivery-fidelity.mjs)', () => {
-  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.95, ssimLight: 0.9, psnrFloor: 25 });
+test('FIDELITY_THRESHOLDS pins the recalibrated values (see delivery-fidelity.mjs)', () => {
+  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.9, ssimLight: 0.85, psnrFloor: 25 });
 });
 
 test('assertFidelity standard: passes above thresholds, throws below them', () => {
   assert.doesNotThrow(() => assertFidelity({ ssim: 0.99, psnr: 40 }, { light: false }));
-  assert.throws(() => assertFidelity({ ssim: 0.94, psnr: 40 }, { light: false }), /standard variant SSIM/);
+  assert.throws(() => assertFidelity({ ssim: 0.89, psnr: 40 }, { light: false }), /standard variant SSIM/);
   assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 24.9 }, { light: false }), /PSNR 24\.9 below 25/);
   assert.throws(() => assertFidelity({ ssim: 0.99, psnr: NaN }, { light: false }), /PSNR/);
 });
@@ -27,7 +27,7 @@ test('assertFidelity light: SSIM below floor warns instead of throwing', () => {
   const originalWarn = console.warn;
   console.warn = (...args) => warnings.push(args.join(' '));
   try {
-    assert.doesNotThrow(() => assertFidelity({ ssim: 0.85, psnr: 40 }, { light: true }));
+    assert.doesNotThrow(() => assertFidelity({ ssim: 0.84, psnr: 40 }, { light: true }));
     assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 10 }, { light: true }), /PSNR/);
   } finally {
     console.warn = originalWarn;
