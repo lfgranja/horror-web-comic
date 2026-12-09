@@ -1,5 +1,12 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-09 11:30 — Ciclo 80/20 #14 (fiação T027: pisos, escrita atômica, sanitize real)
+
+- **Sessão:** `20261209-horror-8020-ciclo14-t027-wiring` — título: `horror-web-comic - ciclo 80/20 #14 (fiacao T027 gates build-images)`. Branch `fix/t027-gate-wiring`, worktree `.specify/queue/worktrees/t027-wiring`.
+- **Abertura/drenagem [EV 11:30-04:00]:** limpo em `dev@b747770`; PR #219 já **MERGED pelo SWE** (`005fa0f`, 14:47Z) — deploy em `main` falhou no gate do ambiente `github-pages` pela 3ª vez (build SUCCESS, deploy rejeitado sem steps; anotação explícita do GitHub) — ação SWE: incluir `main` nos deployment branches e reexecutar os jobs falhos (run 48328159202); PR #211 segue aguardando aprovação (GREEN @`021bbeb` pós-rerun do flake de áudio; novo conflito de STATE provável na aprovação — entradas 12/11/10/9 a preservar).
+- **Decisão (Bloco 5, denominador 3125):** **CORREÇÃO T027** (#32) — impacto 4 × confiança 4 × fechamento 3 × esforço⁻¹ 3 × risco⁻¹ 3 = **432**. Consumidor: todo `build:images` (job `gate` + workflow Pages). Estado pré-fix [EV]: `QUALITY_FLOORS` exportado e nunca usado (escada descia abaixo do piso em silêncio), `writeFileAtomic` importado sem nenhum uso (escritas diretas no path publicado), branch de sanitização **nunca executava** (regex `/\\.svg$/` pré-existente casa backslash literal).
+- **DoD:** pisos aplicados na escada com throw nomeando o output; imagens via buffer+`writeFileAtomic`, áudio via tmp+rename (extensão preservada); sanitize nomeando o frame — com o branch realmente executando; prova = testes novos em root temporário + `build:images` real exit 0 + suíte completa 314 pass/0 fail + CI do PR verde no head exato.
+
 ## 2026-12-09 10:48 — Ciclo 80/20 #13 (emenda F20 + story-metadata real)
 
 - **Sessão:** `20261209-horror-8020-ciclo13-f20-metadata` — título: `horror-web-comic - ciclo 80/20 #13 (emenda F20 + story-metadata)`. Branch `fix/f20-amendment-metadata`, worktree `.specify/queue/worktrees/f20-amend`.
