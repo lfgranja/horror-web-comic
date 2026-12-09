@@ -70,7 +70,7 @@ export async function validateImage(file, isLight = false, expectedFormat = imag
   if (Math.max(metadata.width, metadata.height) > maxSide) throw new Error(`${file} exceeds ${maxSide}px`);
   const stats = await fs.stat(file);
   if (stats.size > maxBytes) throw new Error(`${file} exceeds ${maxBytes} bytes`);
-  return { format: expectedFormat, width: metadata.width, height: metadata.height, bytes: stats.size };
+  return { format: expectedFormat, width: metadata.width, height: metadata.height, bytes: stats.size, hasAlpha: metadata.hasAlpha };
 }
 
 async function sourceWidth(input) {
