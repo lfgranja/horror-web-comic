@@ -127,16 +127,25 @@ async function measureWithRegeneration(input, output, refPath, width, format, is
 const transparentPixelCache = new Map();
 
 async function masterHasTransparentPixels(input) {
-  if (transparentPixelCache.has(input)) return transparentPixelCache.get(input);
+  let key = input;
+  try {
+    const st = await fs.stat(input);
+    key = `${input}@${st.mtimeMs}:${st.size}`;
+  } catch {
+    // fall through with the path-only key
+  }
+  if (transparentPixelCache.has(key)) return transparentPixelCache.get(key);
   let result = false;
   try {
+    // sharp's ChannelStats entries carry no `channel` name in the
+    // pinned version (0.35.6 typings), so a find-by-name check is
+    // dead code; `isOpaque` is the documented aggregate signal.
     const stats = await sharp(input, { failOn: 'error' }).stats();
-    const alpha = stats.channels.find((c) => c.channel === 'alpha');
-    result = !!alpha && alpha.min < 255;
+    result = stats.isOpaque === false;
   } catch {
     result = false;
   }
-  transparentPixelCache.set(input, result);
+  transparentPixelCache.set(key, result);
   return result;
 }
 

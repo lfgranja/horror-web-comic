@@ -60,6 +60,36 @@ test('a valid master generates raster variants (SVG smoke through the real pipel
   }
 });
 
+test('alpha-less stale encode of a transparent master is regenerated (alpha freshness)', async () => {
+  const root = makeRoot();
+  const framesDir = path.join(root, 'media-src', 'frames');
+  fs.mkdirSync(framesDir, { recursive: true });
+  // Use the real frame-03 master — the one committed master whose
+  // pixels are genuinely not fully opaque (alpha min 246 at the
+  // antialiased edges; frames 01/02/04 are fully opaque, where an
+  // alpha-less encode is correct and must not be treated as stale).
+  fs.copyFileSync('media-src/frames/frame-03.svg', path.join(framesDir, 'frame-01.svg'));
+  fs.copyFileSync('media-src/frames/frame-03.json', path.join(framesDir, 'frame-01.json'));
+  const sidecarPath = path.join(framesDir, 'frame-01.json');
+  const sidecarDoc = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'));
+  sidecarDoc.subject.name = 'frame-01.svg';
+  fs.writeFileSync(sidecarPath, JSON.stringify(sidecarDoc, null, 2));
+  // Plant a stale alpha-less base encode with a future mtime so plain
+  // mtime freshness would keep it forever (cycle #11 root cause).
+  const generatedDir = path.join(root, 'assets', 'frames', 'generated');
+  fs.mkdirSync(generatedDir, { recursive: true });
+  const stale = path.join(generatedDir, 'frame-01.avif');
+  const { default: sharp } = await import('sharp');
+  await sharp({ create: { width: 1200, height: 800, channels: 3, background: '#445566' } }).avif({ quality: 50, effort: 4 }).toFile(stale);
+  const future = new Date(Date.now() + 60_000);
+  fs.utimesSync(stale, future, future);
+  assert.equal((await sharp(stale).metadata()).hasAlpha, false);
+
+  await buildImages(root);
+
+  assert.equal((await sharp(stale).metadata()).hasAlpha, true, 'stale alpha-less encode must be regenerated with alpha');
+});
+
 test('production manifest srcsets only offer widths the master can fill', () => {
   const manifest = JSON.parse(fs.readFileSync('src/data/story.json', 'utf8'));
   const frames = manifest.scenes.flatMap((scene) => scene.frames ?? []);
@@ -74,12 +104,25 @@ test('production manifest srcsets only offer widths the master can fill', () => 
         const width = Number(match[1]);
         assert.ok(STANDARD_WIDTHS.includes(width), `${frame.id}: ${width}w not in the standard ladder`);
         assert.ok(width <= frame.image.width, `${frame.id}: ${width}w exceeds declared width ${frame.image.width}`);
+        assert.ok(width <= 1200, `${frame.id}: ${width}w exceeds the 1200px master ceiling`);
       }
     }
   }
 });
 
+function collectStrings(value, out = []) {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) for (const v of value) collectStrings(v, out);
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) collectStrings(v, out);
+  return out;
+}
+
 test('marketing/ is referenced by neither the manifest nor budget.json (G3)', () => {
-  assert.doesNotMatch(fs.readFileSync('src/data/story.json', 'utf8'), /marketing/);
-  assert.doesNotMatch(fs.readFileSync('budget.json', 'utf8'), /marketing/);
+  // Reference-scoped (parsed values), not raw substring: prose
+  // mentioning the directory elsewhere must not false-fail this gate.
+  const manifestRefs = collectStrings(JSON.parse(fs.readFileSync('src/data/story.json', 'utf8')));
+  assert.ok(manifestRefs.length > 0);
+  assert.deepEqual(manifestRefs.filter((s) => s.includes('marketing/')), []);
+  const budgetRefs = collectStrings(JSON.parse(fs.readFileSync('budget.json', 'utf8')));
+  assert.deepEqual(budgetRefs.filter((s) => s.includes('marketing/')), []);
 });
