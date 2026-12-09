@@ -38,7 +38,9 @@ Trailers: `Authored-With: <tool> <version>` e `Reviewed-By: <nome>` em todo comm
 
 Preserve copyright/license notices; never redistribute trademark.
 
-Registro T039 (2026-12-09): este repositório está sob MIT (`LICENSE`, Copyright 2026 Luis F. Granja). O `ASSETS.md` da instalação local do app efetivamente usado foi revisado — `vectorcraft` (`/usr/share/doc/vectorcraft/ASSETS.md`, 87104 bytes, SHA-256 `4cf8fa8ebd190d24ae08a3677ca6fa03fde7536d052695aec6ce566dde2b1600`, do binário instalado 0.25.3; únicos apps da suíte com `ASSETS.md` no host): opções MIT adotadas nas entradas de padrões de hifenização (licença completa no arquivo) e nas fontes de UI (texto MIT integral no NOTICE); assets próprios do VectorCraft sob MIT OR Apache-2.0. Política de marca do ASSETS: assets ArtCraft de `docs/brand/` são trademark, restritos ao README upstream e não embarcam no app. Ausência de redistribuição verificada: nenhum asset de marca/logo ArtCraft neste repositório (`assets/` e `src/data/` sem referência à marca; nomes aparecem só em docs como referência nominativa à ferramenta).
+Registro T039 (2026-12-09): este repositório está sob MIT (`LICENSE`, Copyright 2026 Luis F. Granja). O `ASSETS.md` da instalação local do app efetivamente usado foi revisado — `vectorcraft` (`/usr/share/doc/vectorcraft/ASSETS.md`, 87104 bytes, SHA-256 `4cf8fa8ebd190d24ae08a3677ca6fa03fde7536d052695aec6ce566dde2b1600`, do binário instalado 0.25.3): opções MIT adotadas nas entradas de padrões de hifenização (licença completa no arquivo) e nas fontes de UI (texto MIT integral no NOTICE); assets próprios do VectorCraft sob MIT OR Apache-2.0. Política de marca do ASSETS: assets ArtCraft de `docs/brand/` são trademark, restritos ao README upstream e não embarcam no app.
+
+Escopo/fallback por app (ACR PR #228, nit 1): `vectorcraft` é o único app da suíte que gerou masters neste repositório (todos os 4 sidecars: `toolVersion 0.13.1`, `inputs: []`) e o único com `ASSETS.md` encontrado no host (`find /usr/share -iname ASSETS.md` → só vectorcraft). Outros binários da suíte podem existir no host, mas **nenhum asset deles existe neste repo**; antes de usar qualquer outro app como fonte de master, revisar o `ASSETS.md` correspondente e registrar aqui o mesmo gate (fallback #65). Ausência de redistribuição verificada: nenhum asset de marca/logo ArtCraft neste repositório (`assets/` e `src/data/` sem referência à marca); nomes "ArtCraft/vectorcraft" aparecem apenas como referência nominativa (docs, nomes de testes/spec internos e proveniência de sidecar), nunca como asset de marca redistribuído.
 
 ## Arte promocional
 
@@ -50,7 +52,7 @@ Required for SVG rasterization by sharp. Install via pkg-config librsvg-2.0.
 
 ## nektos/act (opcional)
 
-Optional CI simulation.
+Optional CI simulation (T040a). `nektos/act` **não está instalado** neste host (`command -v act` → ausente, verificado 2026-12-09, ciclo 17) e a instalação requer ação do operador (não executada pelo agente). Simulação local omitida com justificativa registrada, conforme a própria tarefa permite. O enforcement real roda no CI no job `gate` (`node scripts/ci-trailers.mjs`, workflow `.github/workflows/ci.yml`), que é a evidência autoritativa.
 
 ## Baseline Lighthouse
 
@@ -71,6 +73,18 @@ device lab result; CI re-runs the same assertions on every gate.
 
 WAV from any stable DAW. Target -14/-16 LUFS, true peak <= -1 dBTP.
 
+## Validação YAML
+
+`js-yaml` (dependência transitiva, quando presente) pode validar `.github/workflows/ci.yml`; fallback: revisão manual documentada — sem dependência nova adicionada (T037).
+
+## Critérios da versão "testada-com"
+
+App válido (origem de master neste repo): `vectorcraft-cli 0.13.1` (data de validação do export real T011b: 2026-10-19; `tests/fixtures/vectorcraft-export-sample.svg`, SHA-256 registrado em §SVG allow-list validation). Binário instalado no host pode ser mais novo (0.25.3 em 2026-12-09) — os masters existentes permanecem artefatos 0.13.1; **antes de autorar masters novos com binário mais novo, revalidar a allow-list contra o primeiro export real correspondente** e atualizar esta seção + os sidecars/trailers. Status de validação atual: export real (T011b) + probe de tokenizer medido (T023a); fallback sintético não é caminho ativo.
+
+## Acessibilidade de autoria
+
+Ver `docs/authoring-accessibility.md` (companheiro; referenciado, não duplicado): regra de atualizar `alt`/`description` na mesma mudança, critérios de durabilidade/legenda e nota sobre narração fora da fórmula de permanência.
+
 ## Checklist Tier A
 
 - tamanho
@@ -78,17 +92,9 @@ WAV from any stable DAW. Target -14/-16 LUFS, true peak <= -1 dBTP.
 - impressão qualitativa
 - paleta/intervalo tonal
 
-## Critérios da versão 'testada-com'
-
-Apps validados: **vectorcraft-cli 0.13.1** (os 4 masters + export real T011b, 2026-10-19). Evidência: `provenance.toolVersion` nos sidecars, trailers `Authored-With: vectorcraft-cli 0.13.1` nos commits de autoria, e sanitizer/digest reverificados a cada build. Cadência: ao trocar a versão do binário de autoria, revalidar contra um export real antes de produzir masters novos; bump de versão não invalida masters existentes (os portões do pipeline os reverificam a cada build).
-
 ## Decisão OG/social
 
 No OG/social image copy to dist/ in this feature.
-
-## Validação YAML
-
-js-yaml transitive; fallback manual review.
 
 ## Glossário
 
