@@ -1,5 +1,12 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-09 00:00 — Ciclo 80/20 #9 (entrevista de desbloqueio SWE + execução das decisões)
+
+- **Sessão:** `20261209-horror-8020-ciclo9-desbloqueio` — título: `horror-web-comic - entrevista de desbloqueio SWE + fila de execução`. Worktree `.specify/queue/worktrees/r4r7-regrade`, branch `fix/r4r7-regrade-002-005` (esta unidade); demais unidades na fila abaixo.
+- **Abertura [EV 2026-12-09T00:00-04:00]:** PR #210 já **MERGED pelo SWE** (03:49:34Z, `120bede`); `main`≡`dev` em árvore; 0 PRs abertos; 47 issues abertas; checkout limpo.
+- **Entrevista clarify (6 decisões do SWE, uma por vez, com pesquisa primária):** D1 required checks em `dev` = `ci-required`+`sdd-gate` — **executada** via ruleset `dev-pr-only` (PUT preservando regras/bypass; verificado GET) [EV]; D2 deploy = GitHub Pages via Actions (PR do workflow na fila); D3 re-graduar R4/R7 002+005 **já** (esta unidade: drafts + baseline, veredito na aprovação do SWE no PR); D4 SC-004 emendar p/ ≤30s/projeto alinhado (spec+contrato+código, PR próprio na fila); D5 varredura das 47 issues com evidência **autorizada** (subagent dedicado, fecha só o comprovado); D6 evidência humana real agendada pelo SWE p/ a 001 — exceção renovada até **2027-01-30** no baseline deste PR.
+- **Fila de execução do ciclo:** (a) este PR de re-grade (baseline vencia 2026-12-11); (b) PR do workflow Pages; (c) PR SC-004; (d) varredura de issues (paralela, sem paths de repo); (e) protocolos/listas da evidência humana preparados quando o SWE agendar.
+
 ## 2026-12-08 22:01 — Ciclo 80/20 #8 (cobertura DPR>1 ausente T021)
 
 - **Sessão:** `20261208-horror-8020-ciclo8-dpr-coverage` — título: `horror-web-comic - ciclo 80/20 #8 (cobertura DPR>1 ausente T021)`. Branch `fix/artcraft-dpr-coverage`, worktree `.specify/queue/worktrees/dpr-coverage`.
