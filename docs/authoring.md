@@ -18,11 +18,15 @@ budgets themselves live in `budget.json`/`lighthouserc.json` and are enforced by
 
 ## Fluxo de autoria
 
-Passo-a-passo: criar no app → exportar → media-src/ → pipeline → validar.
+1. Criar/editar o master no app de autoria (vectorcraft-cli, versão testada-com abaixo) e exportar o SVG.
+2. Gravar em `media-src/frames/` (`<stem>.svg`) junto do sidecar `<stem>.json` (proveniência + `review` Tier A; digest SHA-256 do master).
+3. Rodar `npm run build:images`: sanitização fail-closed, verificação de digest e Tier B rodam antes de publicar qualquer variante em `assets/`.
+4. Validar com `npm run validate && npm run test:unit` e conferir os orçamentos (`budget.json`).
+5. Commitar master+sidecar com trailers `Authored-With:`/`Reviewed-By:` (enforcement fail-closed no CI, ver Rastreabilidade).
 
 ## Ferramentas e versão "testada-com"
 
-vectorcraft-cli (version unknown — binary unavailable in this environment; fallback recorded 2026-10-18). Áudio: any stable DAW (WAV). Validation date: 2026-10-18.
+vectorcraft-cli **0.13.1** — versão testada-com de todos os masters (proveniência `toolVersion` dos sidecars + trailers de autoria) e da validação de export real T011b (2026-10-19; ver §SVG allow-list validation). Binário instalado no host do mantenedor: `/usr/bin/vectorcraft-cli` (0.25.3 verificado em 2026-12-09) — os masters existentes permanecem artefatos 0.13.1; revalidar contra um export real antes de autorar masters novos com binário mais novo. Áudio: qualquer DAW estável (WAV). Validation date: 2026-10-19 (T011b).
 
 ## Rastreabilidade
 
@@ -32,7 +36,9 @@ Trailers: `Authored-With: <tool> <version>` e `Reviewed-By: <nome>` em todo comm
 
 ## Licenciamento MIT
 
-Preserve copyright/license; never redistribute trademark.
+Preserve copyright/license notices; never redistribute trademark.
+
+Registro T039 (2026-12-09): este repositório está sob MIT (`LICENSE`, Copyright 2026 Luis F. Granja). O `ASSETS.md` da instalação local do app efetivamente usado foi revisado — `vectorcraft` (`/usr/share/doc/vectorcraft/ASSETS.md`, 87104 bytes, SHA-256 `4cf8fa8ebd190d24ae08a3677ca6fa03fde7536d052695aec6ce566dde2b1600`, do binário instalado 0.25.3; únicos apps da suíte com `ASSETS.md` no host): opções MIT adotadas nas entradas de padrões de hifenização (licença completa no arquivo) e nas fontes de UI (texto MIT integral no NOTICE); assets próprios do VectorCraft sob MIT OR Apache-2.0. Política de marca do ASSETS: assets ArtCraft de `docs/brand/` são trademark, restritos ao README upstream e não embarcam no app. Ausência de redistribuição verificada: nenhum asset de marca/logo ArtCraft neste repositório (`assets/` e `src/data/` sem referência à marca; nomes aparecem só em docs como referência nominativa à ferramenta).
 
 ## Arte promocional
 
@@ -74,7 +80,7 @@ WAV from any stable DAW. Target -14/-16 LUFS, true peak <= -1 dBTP.
 
 ## Critérios da versão 'testada-com'
 
-Validated apps list.
+Apps validados: **vectorcraft-cli 0.13.1** (os 4 masters + export real T011b, 2026-10-19). Evidência: `provenance.toolVersion` nos sidecars, trailers `Authored-With: vectorcraft-cli 0.13.1` nos commits de autoria, e sanitizer/digest reverificados a cada build. Cadência: ao trocar a versão do binário de autoria, revalidar contra um export real antes de produzir masters novos; bump de versão não invalida masters existentes (os portões do pipeline os reverificam a cada build).
 
 ## Decisão OG/social
 
