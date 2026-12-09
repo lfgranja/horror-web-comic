@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 
 export const FIDELITY_THRESHOLDS = Object.freeze({
   ssimStandard: 0.95,
@@ -7,18 +7,20 @@ export const FIDELITY_THRESHOLDS = Object.freeze({
 });
 
 export async function measureFidelity(variantPath, referencePath) {
-  let output = '';
-  try {
-    output = execFileSync('ffmpeg', [
-      '-i', variantPath,
-      '-i', referencePath,
-      '-filter_complex', '[0:v][1:v]ssim;[0:v][1:v]psnr',
-      '-f', 'null', '-'
-    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  } catch (e) {
-    output = `${e.stdout || ''}\n${e.stderr || ''}`;
-  }
-  const text = output;
+  // ffmpeg prints SSIM/PSNR stats to stderr even on success; the old
+  // execFileSync success path discarded stderr, so every measurement
+  // silently fell through to the {ssim: 1, psnr: 99} defaults below
+  // (false-green fidelity gate, found by cycle 80/20 #11 probes).
+  // spawnSync exposes stdout+stderr on every outcome; a missing or
+  // unspawnable ffmpeg is a hard error instead of a masked pass.
+  const result = spawnSync('ffmpeg', [
+    '-i', variantPath,
+    '-i', referencePath,
+    '-filter_complex', '[0:v][1:v]ssim;[0:v][1:v]psnr',
+    '-f', 'null', '-'
+  ], { encoding: 'utf8' });
+  if (result.error) throw result.error;
+  const text = `${result.stdout || ''}\n${result.stderr || ''}`;
   let ssim = NaN;
   let psnr = NaN;
   const ssimMatch = text.match(/All:\s*([\d.]+)/);
