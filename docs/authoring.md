@@ -92,17 +92,9 @@ Ver `docs/authoring-accessibility.md` (companheiro; referenciado, não duplicado
 - impressão qualitativa
 - paleta/intervalo tonal
 
-## Critérios da versão 'testada-com'
-
-Apps validados: **vectorcraft-cli 0.13.1** (os 4 masters + export real T011b, 2026-10-19). Evidência: `provenance.toolVersion` nos sidecars, trailers `Authored-With: vectorcraft-cli 0.13.1` nos commits de autoria, e sanitizer/digest reverificados a cada build. Cadência: ao trocar a versão do binário de autoria, revalidar contra um export real antes de produzir masters novos; bump de versão não invalida masters existentes (os portões do pipeline os reverificam a cada build).
-
 ## Decisão OG/social
 
 No OG/social image copy to dist/ in this feature.
-
-## Validação YAML
-
-js-yaml transitive; fallback manual review.
 
 ## Glossário
 
