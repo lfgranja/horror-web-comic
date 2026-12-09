@@ -6,6 +6,13 @@ name: Deploy to GitHub Pages
 # `if:` guards below (deterministic in-workflow, no settings needed);
 # the github-pages environment may additionally restrict branches in
 # repository settings as defense in depth.
+#
+# REQUIRED one-time SWE step before the first run on main: Settings ->
+# Pages -> Source = "GitHub Actions". configure-pages' enablement
+# requires a token other than GITHUB_TOKEN (ACR finding B1 on PR #212,
+# verified against has_pages=false), so this workflow deliberately
+# does not pretend to self-enable; without the settings step the
+# Configure Pages step fails on the first main run.
 
 on:
   push:
@@ -34,9 +41,9 @@ jobs:
           cache: npm
 
       - name: Configure Pages
+        # No enablement input: enabling Pages requires a non-GITHUB_TOKEN
+        # token; the one-time Settings step (see header) does it instead.
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Install dependencies
         run: npm ci
@@ -53,7 +60,7 @@ jobs:
         run: npm run build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist/
 
@@ -71,4 +78,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

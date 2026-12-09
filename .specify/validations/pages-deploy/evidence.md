@@ -8,4 +8,6 @@
 | 4 | CI do PR no head exato | [NV] — babysitter read-only; tabela no comentário de fechamento | PENDING |
 | 5 | primeiro deploy real pós-promoção | [NV] — depende do merge `dev→main` do SWE; workflow dispara sozinho no push para `main` | PENDING |
 
+| 6 | ACR independente (PR #212) | **FINDINGS**: blocker B1 — `configure-pages` enablement exige token != GITHUB_TOKEN e `has_pages=false` [EV reviewer `gh api …/pages`→404]; correção aplicada: removido `enablement`, upgrade upload@v4/deploy@v5, passo de settings do SWE documentado como pré-requisito. Advisories A2 (SHA-pin) e A3 (frescura de assets commitados) registrados como declinados com racional no comentário | PASS (corrigido) |
+
 Fontes oficiais usadas no desenho (acessadas 2026-12-09): docs.github.com Pages (configuring a publishing source; limits), actions/configure-pages, actions/upload-pages-artifact, actions/deploy-pages READMEs.
