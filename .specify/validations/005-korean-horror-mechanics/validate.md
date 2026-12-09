@@ -30,7 +30,7 @@ Os dois bloqueios registrados em 2026-11-11 (T047 aberta; runs #42825569449/#430
 
 ## Ressalvas declaradas
 
-- **Artefatos no estilo factory ausentes:** `research.md`/`research/`, `data-model.md`, `quickstart.md`, `contracts/`, `analyze*`, `converge*`, `clarify*` não existem nesta spec (presentes nas specs 001–004). A autoridade de cadeia deste repositório é o gate local (`sdd-gate.py`), que trata essas ausências como warning, não erro; a aprovação registra a ressalva em vez de fabricar artefatos retroativos sem consumidor.
+- **Artefatos no estilo factory ausentes:** `research.md`/`research/`, `data-model.md`, `quickstart.md`, `contracts/`, `analyze*`, `converge*`, `clarify*` não existem nesta spec. (Precisão verificada na ACR: `research/data-model/quickstart/contracts` existem nas specs 001–004; `analyze*`/`converge*`/`clarify*` não existem em nenhuma spec do repo.) A autoridade de cadeia deste repositório é o gate local (`sdd-gate.py`), que emite warning apenas para a ausência de `clarify` e nem verifica os demais artefatos; a aprovação registra a ressalva em vez de fabricar artefatos retroativos sem consumidor.
 - **[NV] SC-018 em dispositivo físico** de referência (~4 GB, 360×800) não executado — fora do escopo decidível em CI (job `macos-webkit-compositor` cobre o composto real; ver spec 001, cuja evidência humana foi agendada pelo SWE em 2026-12-09).
 - **[NV] Re-execução isolada** de sessões manuais/AT atribuíveis a esta spec não reivindicada nesta validação.
 

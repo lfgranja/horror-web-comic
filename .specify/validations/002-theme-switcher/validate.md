@@ -21,7 +21,7 @@
 | `specs/002-theme-switcher/tasks.md` | 26 tarefas concluídas (TDD→implementação→verificação conforme plano de fases) | Suporte, não prova |
 | Implementação em código (presente no repo) | Seletor/temas/tokens/persistência/sync implementados em `src/` | PASS (inspeção estrutural + histórico) |
 | Correção do loop cross-tab (causa dos runs vermelhos de nov/2026) | PR #182 mergeado em `dev` (`ee32e61`); endurecimento posterior nos ciclos 80/20 #2–#4 (PRs #193/#196/#201, storage cross-tab) integrado e presente em `main` | PASS (histórico git) |
-| CI `dev`/`main` (matriz completa, dez/2026) | Run 48213622251 (head do PR #209): as 5 legs `e2e` — incluindo `theme-persistence`, `theme-switcher`, `sync`, `persistence-flow` — SUCCESS; run 48215041942 (push `dev@bd65433`): idem SUCCESS; `gate`/`webkit-layout-gate`/`sdd-gate` SUCCESS nos dois | PASS (evidência remota observada) |
+| CI `dev`/`main` (matriz completa, dez/2026) | Run 48213622251 (head do PR #209): as 5 legs `e2e` — incluindo `theme-persistence`, `theme-switcher`, `sync`, `persistence-flow` — SUCCESS; run 48215041942 (push `dev@bd65433`): idem SUCCESS; `gate`/`webkit-layout-gate` SUCCESS nos dois runs `ci` (o workflow `sdd-gate` roda separado e estava verde nos mesmos SHAs — runs 48213622198/48215041664) | PASS (evidência remota observada) |
 | Regressão local atual | `npm run test:unit` 263 pass + 1 skip (2026-12-08, worktree do ciclo 8); `sdd-gate` PASS | PASS |
 
 O bloqueio registrado em 2026-11-12 (runs #42825569449/#43020030961 com E2E de tema vermelho) foi sanado pela correção do loop cross-tab e pela evidência verde sustentada da matriz desde então; as suítes de tema/sync rodam dentro das legs `e2e` verdes citadas.
