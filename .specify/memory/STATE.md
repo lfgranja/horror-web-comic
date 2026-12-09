@@ -1,5 +1,14 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-08 09:15 — Ciclo 80/20 #7 (otimização CI/CD, Fase A+B)
+
+- **Sessão:** `20261208-horror-8020-ciclo7-ci-opt` — título: `horror-web-comic - otimizacao CI/CD fase A+B`. Branch `ci/phase-a-shard-e2e`, worktree `.specify/queue/worktrees/ci-optimization`.
+- **Abertura (0.b) [EV]:** 0 PRs abertos; PR #206 (`dev → main`) mesclado pelo SWE em `main` (`0893c99`); `dev` contido em `main`; checkout limpo em `dev` @ `6b7e515`; nenhuma worktree/stash além do checkout principal; ledger sem unidade `active`.
+- **Decisão (Bloco 5):** IMPLEMENTAÇÃO de infraestrutura da Fase A+B do assess `ci-cd-path-aware-repagination` (go faseado). Consumidor: todo PR/commit do repositório. Score 80/20: impacto 4 × confiança 4 × fechamento 4 × esforço⁻¹ 3 × risco⁻¹ 3 = **576/3125** (denominador 3125).
+- **DoD:** um commit de PR executa a esteira **uma** vez (sem push duplicado de feature branch); a matriz E2E roda em 5 jobs paralelos por projeto com `fail-fast: false`; existe um agregador `ci-required` (`if: always()`, todos os `needs`, falha em qualquer resultado ≠ success) pronto para ser o required check; prova = CI do próprio PR executando o workflow novo + guard `zz-ci-budgets` verde.
+- **Evidência local [EV]:** YAML válido com jobs `gate, e2e, webkit-layout-gate, macos-webkit-compositor, ci-required`; push restrito a `dev`/`main`; guard 5/5; unit 263 pass + 1 skip (sem `dist/`).
+- **Pendente [NV]:** primeira execução remota do workflow reestruturado; contagem de runs dedicada pós-merge.
+
 ## 2026-12-07 21:16 — Ciclo 80/20 #5 (timeout da esteira a11y)
 
 - **Sessão:** `20261208-horror-8020-ciclo5-a11y-timeout` — título: `horror-web-comic - ciclo 80/20 #5 (timeout da esteira a11y)`. Branch `fix/a11y-audit-timeout`, worktree `.specify/queue/worktrees/a11y-audit-timeout`.

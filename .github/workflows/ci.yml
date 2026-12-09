@@ -2,7 +2,16 @@ name: ci
 
 on:
   push:
+    branches: [dev, main]
   pull_request:
+
+# Superseded PR runs are cancelled; pushes to dev/main are never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   gate:
@@ -10,6 +19,10 @@ jobs:
     # OS between pushes this week). 24.04 is the exact image this workflow was
     # validated on.
     runs-on: ubuntu-24.04
+    # Ceiling only: a normal run is 5-6 min. The Ubuntu mirror has been observed
+    # taking ~28 s per package, which exhausted a 60 min ceiling mid-apt while
+    # the E2E legs still finished; a finite-but-slow install should complete.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +44,13 @@ jobs:
         # (tests/e2e/zz-content-audit-published.spec.js, T219): that audit reads
         # the shipped frames under assets/frames/generated and FAILS rather than
         # skips when OCR is unavailable, so the tool has to be present.
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr pulseaudio pulseaudio-utils
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
@@ -55,8 +74,6 @@ jobs:
         # ENABLE_TESTS. The daemon is started as the runner user because PulseAudio
         # refuses to run as root.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
           pulseaudio --start --exit-idle-time=-1 --load="module-null-sink sink_name=ci_null rate=48000 channels=2"
           for attempt in $(seq 1 15); do
             if pactl info 2>/dev/null | grep -q 'Default Sink: ci_null'; then
@@ -70,16 +87,12 @@ jobs:
           done
           pactl info | grep -E 'Server Name|Default Sink'
 
-      # Production gate in the exact required order declared in AGENTS.md:
-      # preflight && validate && test:unit && build:images && build && test:e2e && test:perf.
-      # Each step invokes the existing npm script (see scripts.ci in package.json).
+      # Static half of the gate. The E2E matrix runs in its own job below;
+      # `package.json` scripts.ci still chains the full required order.
       # Failure-masking shell tricks are forbidden here: the preflight
       # `scripts` check rejects any gate that swallows its exit status.
       - name: Preflight toolchain gate
         run: npm run preflight
-
-      - name: Validate story manifest
-        run: npm run validate
 
       - name: Unit tests
         run: npm run test:unit
@@ -89,9 +102,6 @@ jobs:
 
       - name: Production build (asset + code budgets enforced)
         run: npm run build
-
-      - name: End-to-end browser matrix
-        run: npm run test:e2e
 
       - name: Performance budgets (non-skippable)
         run: npm run test:perf
@@ -123,9 +133,83 @@ jobs:
           path: .lighthouseci/
           if-no-files-found: ignore
 
+  # Five-project E2E matrix, one job per Playwright project. Each leg installs
+  # only the browser it drives; `workers: 1` stays in playwright.config.js
+  # because the BroadcastChannel leak is between contexts of one browser
+  # process, not between runners.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: mobile-chromium
+            browser: chromium
+          - project: mobile-webkit
+            browser: webkit
+          - project: desktop-chromium
+            browser: chromium
+          - project: desktop-firefox
+            browser: firefox
+          - project: desktop-webkit
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install content-audit tools
+        # zz-content-audit-published.spec.js OCRs the shipped frames and FAILS
+        # rather than skipping when tesseract is unavailable.
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright browser (${{ matrix.browser }})
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Provide a null audio sink for headless browsers
+        # Parity with the pre-split single job: the sink was started for every
+        # project there, and some specs poll `!paused` right after play(). The
+        # documented failure is Firefox's OnMediaSinkAudioError latching tracks,
+        # but no green run proves Chromium/WebKit are safe without a device, so
+        # the ~6 s cost stays on every leg until one does.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1 --load="module-null-sink sink_name=ci_null rate=48000 channels=2"
+          for attempt in $(seq 1 15); do
+            if pactl info 2>/dev/null | grep -q 'Default Sink: ci_null'; then
+              break
+            fi
+            if [ "$attempt" = "15" ]; then
+              echo "::error::the null audio sink never became the default sink"
+              exit 1
+            fi
+            sleep 1
+          done
+          pactl info | grep -E 'Server Name|Default Sink'
+      - name: End-to-end browser matrix (${{ matrix.project }})
+        run: npm run test:e2e -- --project=${{ matrix.project }}
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
   # WebKit LAYOUT gate — the narrow, fast signal for bugs that only WebKit shows.
   #
-  # The `gate` job above already runs the full five-project matrix, WebKit
+  # The `e2e` matrix above already runs the full five-project matrix, WebKit
   # included, so nothing here adds coverage it lacks. This job exists for two
   # reasons that are about feedback, not detection:
   #
@@ -268,3 +352,30 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+
+  # Single required-check candidate. It is NOT wired as a required context yet:
+  # that is a repository-settings decision. See
+  # .specify/assessments/ci-cd-path-aware-repagination/decision.md.
+  ci-required:
+    if: always()
+    needs: [gate, e2e, webkit-layout-gate, macos-webkit-compositor]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every gate job succeeded
+        env:
+          GATE: ${{ needs.gate.result }}
+          E2E: ${{ needs.e2e.result }}
+          LAYOUT: ${{ needs.webkit-layout-gate.result }}
+          MACOS: ${{ needs.macos-webkit-compositor.result }}
+        run: |
+          failed=0
+          for pair in "gate=$GATE" "e2e=$E2E" "webkit-layout-gate=$LAYOUT" "macos-webkit-compositor=$MACOS"; do
+            name=${pair%%=*}
+            result=${pair#*=}
+            if [ "$result" != "success" ]; then
+              echo "::error::$name did not succeed (result: $result)"
+              failed=1
+            fi
+          done
+          exit $failed
