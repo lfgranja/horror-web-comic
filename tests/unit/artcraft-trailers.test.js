@@ -278,6 +278,25 @@ test('resolveRange uses HEAD^1..HEAD in push-event context', () => {
 
 test('FORWARD_ONLY_BASE is a full SHA and resolveRange yields a ..HEAD range', () => {
   assert.match(FORWARD_ONLY_BASE, /^[0-9a-f]{40}$/);
-  const range = resolveRange({ cwd: path.dirname(SCRIPT_PATH) });
-  assert.match(range, /\.\.HEAD$/);
+  // Isolate every Actions env input: runners set EVENT_NAME/PATH (and
+  // BASE_REF on PRs), any of which legitimately changes the resolved
+  // range (e.g. push payload before..after does not end with ..HEAD).
+  const saved = {
+    event: process.env.GITHUB_EVENT_NAME,
+    path: process.env.GITHUB_EVENT_PATH,
+    range: process.env.GIT_RANGE,
+    base: process.env.GITHUB_BASE_REF
+  };
+  delete process.env.GITHUB_EVENT_NAME;
+  delete process.env.GITHUB_EVENT_PATH;
+  delete process.env.GITHUB_BASE_REF;
+  delete process.env.GIT_RANGE;
+  try {
+    const range = resolveRange({ cwd: path.dirname(SCRIPT_PATH) });
+    assert.match(range, /\.\.HEAD$/);
+  } finally {
+    for (const [k, v] of [['GITHUB_EVENT_NAME', saved.event], ['GITHUB_EVENT_PATH', saved.path], ['GIT_RANGE', saved.range], ['GITHUB_BASE_REF', saved.base]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
 });
