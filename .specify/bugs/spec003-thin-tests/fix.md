@@ -37,4 +37,4 @@ Seis arquivos de teste elevados aos critérios das tasks (sidecar schema/digest/
 ## Follow-ups
 
 - Issues #31 (T018), #33 (T019), #36 (T020), #70 (T012), #71 (T013), #72 (T014), #75 (T016): fecháveis com a evidência deste PR quando mergeado.
-- Restam finos para ciclos seguintes: `build-images-gates` (#73/T015), `artcraft-absence` (#41/T022b), `story-metadata` (#42/T022c — inclui o conflito F20 nos manifestos, adjudicação de produto do SWE), `artcraft-authoring` (#77 fechado na varredura; #76/T017 integração pendente), `artcraft-trailers` já resolvido no ciclo #10.
+- Restam finos para ciclos seguintes: `story-metadata` (#42/T022c — inclui o conflito F20 nos manifestos, adjudicação de produto do SWE). **Fatia 2 entregue no ciclo #12** (PR seguinte a este): `build-images-gates` (#73/T015), `artcraft-absence` (#41/T022b, escopo repo com exceção documentada do binário do mantenedor fora do repo — questão literal de PATH segue na #53), `artcraft-authoring` (#76/T017); frescor de alpha refinado para pixel transparente de fato (masters opacos idempotentes).

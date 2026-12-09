@@ -124,6 +124,31 @@ async function measureWithRegeneration(input, output, refPath, width, format, is
   }
 }
 
+const transparentPixelCache = new Map();
+
+async function masterHasTransparentPixels(input) {
+  let key = input;
+  try {
+    const st = await fs.stat(input);
+    key = `${input}@${st.mtimeMs}:${st.size}`;
+  } catch {
+    // fall through with the path-only key
+  }
+  if (transparentPixelCache.has(key)) return transparentPixelCache.get(key);
+  let result = false;
+  try {
+    // sharp's ChannelStats entries carry no `channel` name in the
+    // pinned version (0.35.6 typings), so a find-by-name check is
+    // dead code; `isOpaque` is the documented aggregate signal.
+    const stats = await sharp(input, { failOn: 'error' }).stats();
+    result = stats.isOpaque === false;
+  } catch {
+    result = false;
+  }
+  transparentPixelCache.set(key, result);
+  return result;
+}
+
 async function ensureImage(input, output, width, format, isLight) {
   let valid = false;
   let formatMismatch = false;
@@ -131,15 +156,18 @@ async function ensureImage(input, output, width, format, isLight) {
     try {
       const metadata = await validateImage(output, isLight, format);
       valid = metadata.width === width;
-      // Stale alpha-less encodes of alpha masters (generated before
-      // alpha-preserving encodes) measure catastrophically against
-      // the master reference (PSNR ~16-21 dB, cycle 80/20 #11 probe)
-      // yet pass mtime freshness forever in a fresh checkout.
-      // Treat alpha loss as staleness and re-encode — never for JPEG,
-      // which has no alpha channel by design.
-      if (valid && format !== 'jpeg' && !metadata.hasAlpha) {
-        const inputMetadata = await sharp(input, { failOn: 'error' }).metadata();
-        if (inputMetadata.hasAlpha) valid = false;
+      // Stale alpha-less encodes of masters with transparent pixels
+      // (generated before alpha-preserving encodes) measure
+      // catastrophically against the master reference (PSNR ~16-21 dB,
+      // cycle 80/20 #11 probe) yet pass mtime freshness forever in a
+      // fresh checkout. Treat alpha loss as staleness and re-encode —
+      // never for JPEG, which has no alpha channel by design. The
+      // trigger is actual transparent pixels (stats alpha min < 255),
+      // not metadata.hasAlpha: encoders legitimately drop the channel
+      // for fully opaque masters, and requiring it would re-encode
+      // those on every run.
+      if (valid && format !== 'jpeg' && !metadata.hasAlpha && (await masterHasTransparentPixels(input))) {
+        valid = false;
       }
     } catch (err) {
       valid = false;
