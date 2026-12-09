@@ -73,7 +73,7 @@ test.describe('Esteira Automatizada de Auditoria WCAG 2.2 AAA com Axe-Core', () 
     // SC-004: Registro e log do benchmark de duração agregado
     if (aggregateDesktopDurationMs > 0) {
       console.info(
-        `[A11Y-BENCHMARK] Duração agregada da esteira desktop-chromium: ${aggregateDesktopDurationMs}ms (Orçamento: <= 30000ms, SC-004 emendado)`
+        `[A11Y-BENCHMARK] Duração agregada da esteira desktop-chromium: ${aggregateDesktopDurationMs}ms (Orçamento SC-004 emendado: <= 30000ms por projeto; agregado registrado, sem asserção de relógio)`
       );
     }
 
