@@ -70,7 +70,7 @@ export async function validateImage(file, isLight = false, expectedFormat = imag
   if (Math.max(metadata.width, metadata.height) > maxSide) throw new Error(`${file} exceeds ${maxSide}px`);
   const stats = await fs.stat(file);
   if (stats.size > maxBytes) throw new Error(`${file} exceeds ${maxBytes} bytes`);
-  return { format: expectedFormat, width: metadata.width, height: metadata.height, bytes: stats.size };
+  return { format: expectedFormat, width: metadata.width, height: metadata.height, bytes: stats.size, hasAlpha: metadata.hasAlpha };
 }
 
 async function sourceWidth(input) {
@@ -105,6 +105,50 @@ async function encodeImage(input, output, width, format, isLight) {
   throw new Error(`${output} exceeds ${isLight ? MAX_LIGHT_BYTES : MAX_STANDARD_BYTES} bytes`);
 }
 
+// Measure a variant against its reference; if the kept file fails
+// fidelity (stale encode that mtime-freshness preserved — e.g. the
+// alpha-less pre-master-change JPEGs found in cycle 80/20 #11),
+// regenerate it once from the master and measure again. A genuine
+// encoder/threshold failure still throws after the retry.
+async function measureWithRegeneration(input, output, refPath, width, format, isLight) {
+  const measure = async () => {
+    const result = await measureFidelity(output, refPath);
+    console.info(`fidelity ${path.basename(output)}: ssim=${result.ssim} psnr=${result.psnr}`);
+    return assertFidelity(result, { light: isLight });
+  };
+  try {
+    await measure();
+  } catch {
+    await encodeImage(input, output, width, format, isLight);
+    await measure();
+  }
+}
+
+const transparentPixelCache = new Map();
+
+async function masterHasTransparentPixels(input) {
+  let key = input;
+  try {
+    const st = await fs.stat(input);
+    key = `${input}@${st.mtimeMs}:${st.size}`;
+  } catch {
+    // fall through with the path-only key
+  }
+  if (transparentPixelCache.has(key)) return transparentPixelCache.get(key);
+  let result = false;
+  try {
+    // sharp's ChannelStats entries carry no `channel` name in the
+    // pinned version (0.35.6 typings), so a find-by-name check is
+    // dead code; `isOpaque` is the documented aggregate signal.
+    const stats = await sharp(input, { failOn: 'error' }).stats();
+    result = stats.isOpaque === false;
+  } catch {
+    result = false;
+  }
+  transparentPixelCache.set(key, result);
+  return result;
+}
+
 async function ensureImage(input, output, width, format, isLight) {
   let valid = false;
   let formatMismatch = false;
@@ -112,6 +156,19 @@ async function ensureImage(input, output, width, format, isLight) {
     try {
       const metadata = await validateImage(output, isLight, format);
       valid = metadata.width === width;
+      // Stale alpha-less encodes of masters with transparent pixels
+      // (generated before alpha-preserving encodes) measure
+      // catastrophically against the master reference (PSNR ~16-21 dB,
+      // cycle 80/20 #11 probe) yet pass mtime freshness forever in a
+      // fresh checkout. Treat alpha loss as staleness and re-encode —
+      // never for JPEG, which has no alpha channel by design. The
+      // trigger is actual transparent pixels (stats alpha min < 255),
+      // not metadata.hasAlpha: encoders legitimately drop the channel
+      // for fully opaque masters, and requiring it would re-encode
+      // those on every run.
+      if (valid && format !== 'jpeg' && !metadata.hasAlpha && (await masterHasTransparentPixels(input))) {
+        valid = false;
+      }
     } catch (err) {
       valid = false;
       // Invalid format, budget, or geometry -> must NOT silently re-encode
@@ -261,8 +318,7 @@ export async function buildImages(root = process.cwd()) {
         await ensureImage(input, output, width, format, false);
         const refPath = path.join(root, 'build', `${stem}-${width}-ref.png`);
         await sharp(input, { failOn: 'error' }).resize({ width, fit: 'inside', withoutEnlargement: true }).png().toFile(refPath);
-        const { ssim, psnr } = await measureFidelity(output, refPath);
-        assertFidelity({ ssim, psnr }, { light: false });
+        await measureWithRegeneration(input, output, refPath, width, format, false);
       }
     }
     for (const width of LIGHT_WIDTHS) {
@@ -272,8 +328,7 @@ export async function buildImages(root = process.cwd()) {
         await ensureImage(input, output, width, format, true);
         const refPath = path.join(root, 'build', `${stem}-light-${width}-ref.png`);
         await sharp(input, { failOn: 'error' }).resize({ width, fit: 'inside', withoutEnlargement: true }).png().toFile(refPath);
-        const { ssim, psnr } = await measureFidelity(output, refPath);
-        assertFidelity({ ssim, psnr }, { light: true });
+        await measureWithRegeneration(input, output, refPath, width, format, true);
       }
     }
   }

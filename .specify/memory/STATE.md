@@ -1,5 +1,20 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-09 09:39 — Ciclo 80/20 #12 (testes spec003 fatia 2: build-gates/absence/authoring)
+
+- **Sessão:** `20261209-horror-8020-ciclo12-slice2-tests` — título: `horror-web-comic - ciclo 80/20 #12 (testes spec003 fatia 2)`. Branch `fix/spec003-gate-tests-slice2`, worktree `.specify/queue/worktrees/spec003-slice2`.
+- **Abertura/drenagem [EV 09:39-04:00]:** limpo em `dev@37ada54`; PR #219 já **MERGED pelo SWE** (`f20274e`) com deploy rejeitado no gate do ambiente `github-pages` (build SUCCESS, deploy sem steps — ação SWE: incluir `main` nos deployment branches e reexecutar os jobs falhos do run 48298044573); PR #211 re-conflitado no topo do STATE pelo merge do #218 — resolvido em `021bbeb` (união 11/10/9) e segue aguardando aprovação do SWE (veredito R4/R7, sem bypass; herança registrada no ledger).
+- **Decisão (Bloco 5, denominador 3125):** **CORREÇÃO** fatia 2 — impacto 3 × confiança 4 × fechamento 3 × esforço⁻¹ 3 × risco⁻¹ 4 = **432**. Consumidor: job `gate` + pipeline `build-images`. Escopo: `build-images-gates` (#73/T015), `artcraft-absence` (#41/T022b), `artcraft-authoring` (#76/T017) + frescor alpha-aware refinado por pixel transparente. Fora: `story-metadata`/F20 (#42 — adjudicação de produto do SWE com opções no relatório do ciclo).
+- **DoD:** os 3 arquivos provam os critérios das tasks com fixtures reais; prova = escopo 11/11 + `build:images` exit 0 + suíte completa 307 pass/0 fail + CI do PR e push pós-merge verdes no head exato.
+
+## 2026-12-09 08:12 — Ciclo 80/20 #11 (testes placeholder/finos do spec 003)
+
+- **Sessão:** `20261209-horror-8020-ciclo11-placeholder-tests` — título: `horror-web-comic - ciclo 80/20 #11 (testes placeholder spec 003)`. Branch `fix/spec003-gate-tests`, worktree `.specify/queue/worktrees/spec003-tests`.
+- **Abertura/drenagem [EV 08:12-04:00]:** limpo em `dev@4687686`; PR #211 preservado aguardando aprovação do SWE (GREEN @`a4bac19`, sem reviews — veredito R4/R7 pendente, sem bypass); PR #216 **MERGED pelo SWE** (`f20274e`) — primeiro deploy em `main` falhou no gate do ambiente `github-pages` (policy só-`dev`; build SUCCESS, deploy sem steps) — ação SWE: incluir `main` nos deployment branches e reexecutar os jobs falhos do run 48298044573; herança: nenhuma além das unidades registradas.
+- **Decisão (Bloco 5, denominador 3125):** **CORREÇÃO** fatia 1 dos gates de autoria — impacto 4 × confiança 5 × fechamento 4 × esforço⁻¹ 2 × risco⁻¹ 5 = **800**. Consumidor: job `gate` (unit) + pipeline `build:images`. Escopo: sidecar/sanitize/fidelity/atomic-write (issues #31/#33/#36/#70/#71/#72/#75); fora: build-images-gates (#73), absence/metadata (#41/#42, inclui conflito F20 aguardando adjudicação do SWE), authoring (#76).
+- **DoD:** os 6 arquivos placeholder/finos provam os critérios T012/T013/T014/T016/T018/T019/T020 com fixtures reais; defeitos mascarados corrigidos (parser de fidelidade lia só stdout — stats vão para stderr, tudo media 1/99; PI `xml-stylesheet` escapava como declaração XML); prova = escopo 29/29 + `build:images` com medição real + suíte completa 298 pass/0 fail + CI do PR verde no head exato.
+- **Evidência local [EV]:** par real de fidelidade mede `ssim 0.991562/psnr 45.30` (passa de verdade); preto-vs-cinza `0.000006/5.99`; `build:images` exit 0 (assets regenerados no host restaurados, não commitados).
+
 ## 2026-12-09 06:44 — Ciclo 80/20 #10 (enforcement ci-trailers: gate falso-verde)
 
 - **Sessão:** `20261209-horror-8020-ciclo10-trailers-gate` — título: `horror-web-comic - ciclo 80/20 #10 (enforcement ci-trailers)`. Branch `fix/ci-trailers-enforcement`, worktree `.specify/queue/worktrees/ci-trailers`.
