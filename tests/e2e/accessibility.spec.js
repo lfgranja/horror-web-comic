@@ -73,7 +73,7 @@ test.describe('Esteira Automatizada de Auditoria WCAG 2.2 AAA com Axe-Core', () 
     // SC-004: Registro e log do benchmark de duração agregado
     if (aggregateDesktopDurationMs > 0) {
       console.info(
-        `[A11Y-BENCHMARK] Duração agregada da esteira desktop-chromium: ${aggregateDesktopDurationMs}ms (Orçamento: <= 10000ms)`
+        `[A11Y-BENCHMARK] Duração agregada da esteira desktop-chromium: ${aggregateDesktopDurationMs}ms (Orçamento: <= 30000ms, SC-004 emendado)`
       );
     }
 
@@ -106,9 +106,10 @@ test.describe('Esteira Automatizada de Auditoria WCAG 2.2 AAA com Axe-Core', () 
     // The five-theme Axe sweep is the heaviest test in the file: a cold run
     // measured 32.9 s on this development host (2026-12-07), over the 30 s
     // default. test.slow() triples the ceiling for this test only (90 s).
-    // It does not resolve SC-004: the spec's 10 s budget, and the contract's
-    // 30 s timeout (already inconsistent with the spec), remain exceeded and
-    // are escalated for adjudication rather than silently redefined here.
+    // SC-004 was amended on 2026-12-09 (SWE desbloqueio interview, D4) to a
+    // <=30 s per-Chromium-project budget enforced by the executor timeout
+    // plus the recorded aggregate benchmark; this per-test slow ceiling is
+    // the documented exception for Estado 1, not a silent redefinition.
     test.slow();
     const startTime = Date.now();
     await openPlayer(page, 'tests/fixtures/story.json', { pause: true, dismissBlocked: true });
