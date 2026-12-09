@@ -63,7 +63,7 @@ function tokenize(text) {
   }
   // Allow only a leading XML declaration (<?xml ...?>); reject all other
   // processing instructions (XXE / stylesheet injection surface).
-  const xmlDeclMatch = text.match(/^<\?xml[^?]*\?>/i);
+  const xmlDeclMatch = text.match(/^<\?xml(\s[^?]*?)?\?>/i);
   if (xmlDeclMatch) text = text.slice(xmlDeclMatch[0].length);
   if (/<\?/.test(text)) throw fail('svg-processing-instruction', 'processing instructions are not allowed');
 
