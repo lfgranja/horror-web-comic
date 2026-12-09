@@ -31,6 +31,7 @@ test('production manifest srcsets contain no candidate wider than its frame', as
     expect(srcsets.length, `${frame.id} must declare responsive srcsets`).toBeGreaterThan(0);
     for (const srcset of srcsets) {
       const widths = srcsetWidths(srcset);
+      expect(widths.length, `${frame.id}: srcset must declare at least one candidate`).toBeGreaterThan(0);
       expect(widths.every((width) => width !== null), `${frame.id}: every candidate carries an Nw descriptor`).toBe(true);
       for (const width of widths) {
         expect(width, `${frame.id}: candidate ${width}w exceeds declared width ${image.width}`).toBeLessThanOrEqual(image.width);
@@ -81,6 +82,7 @@ test('DPR 2 renders the first production frame unbroken within the master ceilin
   expect(Number(selected[1])).toBeLessThanOrEqual(1200);
 
   // No dead entry reaches the DOM.
+  expect(state.srcsets.length, 'rendered picture must declare srcsets').toBeGreaterThan(0);
   for (const srcset of state.srcsets) {
     for (const width of srcsetWidths(srcset)) {
       expect(width).toBeLessThanOrEqual(1200);
