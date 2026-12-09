@@ -90,6 +90,31 @@ test('alpha-less stale encode of a transparent master is regenerated (alpha fres
   assert.equal((await sharp(stale).metadata()).hasAlpha, true, 'stale alpha-less encode must be regenerated with alpha');
 });
 
+test('quality floor throws naming the frame when even the floor quality exceeds the byte cap (T027)', async () => {
+  const root = makeRoot();
+  const framesDir = path.join(root, 'media-src', 'frames');
+  fs.mkdirSync(framesDir, { recursive: true });
+  // Photographic-noise master: WebP at the 45 quality floor alone
+  // exceeds the 300KB standard cap (~430KB measured), so the ladder
+  // must stop at the floor and fail naming the output file.
+  const { default: sharp } = await import('sharp');
+  await sharp({ create: { width: 1200, height: 800, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 60 } } })
+    .png()
+    .toFile(path.join(framesDir, 'noise.png'));
+  await assert.rejects(() => buildImages(root), /noise\.webp.*quality floor \(45\)/);
+});
+
+test('sanitize failure names the frame file', async () => {
+  const root = makeRoot();
+  const framesDir = path.join(root, 'media-src', 'frames');
+  fs.mkdirSync(framesDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(framesDir, 'evil.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><script>alert(1)</script></svg>\n'
+  );
+  await assert.rejects(() => buildImages(root), /evil\.svg: /);
+});
+
 test('production manifest srcsets only offer widths the master can fill', () => {
   const manifest = JSON.parse(fs.readFileSync('src/data/story.json', 'utf8'));
   const frames = manifest.scenes.flatMap((scene) => scene.frames ?? []);

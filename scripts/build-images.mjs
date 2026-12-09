@@ -86,23 +86,31 @@ function candidateName(stem, width, format, isLight) {
 
 async function encodeImage(input, output, width, format, isLight) {
   const settings = IMAGE_FORMATS[format];
-  const qualities = isLight
+  // T027: QUALITY_FLOORS are enforced — the ladder never descends
+  // below the floor for this format/variant, and oversize at the
+  // floor throws naming the output instead of silently degrading.
+  const floor = QUALITY_FLOORS[isLight ? 'light' : 'standard'][format];
+  const qualities = (isLight
     ? [settings.lightQuality, 50, 40, 30, 20, 10]
-    : [settings.quality, 45, 40, 35, 30, 25];
+    : [settings.quality, 45, 40, 35, 30, 25]
+  ).filter((quality) => quality >= floor);
+  const cap = isLight ? MAX_LIGHT_BYTES : MAX_STANDARD_BYTES;
   for (const quality of qualities) {
     const pipeline = sharp(input, { failOn: 'error' })
       .rotate()
       // T217: never enlarge past the master. Upscaling a 1200 px master into
       // the 1920/2560 candidates published pixels carrying no extra detail.
       .resize({ width, fit: 'inside', withoutEnlargement: true });
-    if (format === 'avif') await pipeline.avif({ quality, effort: isLight ? 3 : 4 }).toFile(output);
-    else if (format === 'webp') await pipeline.webp({ quality }).toFile(output);
-    else await pipeline.jpeg({ quality }).toFile(output);
-    const stats = await fs.stat(output);
-    if (stats.size <= (isLight ? MAX_LIGHT_BYTES : MAX_STANDARD_BYTES)) return;
+    let buffer;
+    if (format === 'avif') buffer = await pipeline.avif({ quality, effort: isLight ? 3 : 4 }).toBuffer();
+    else if (format === 'webp') buffer = await pipeline.webp({ quality }).toBuffer();
+    else buffer = await pipeline.jpeg({ quality }).toBuffer();
+    if (buffer.length <= cap) {
+      await writeFileAtomic(output, buffer);
+      return;
+    }
   }
-  await fs.rm(output, { force: true });
-  throw new Error(`${output} exceeds ${isLight ? MAX_LIGHT_BYTES : MAX_STANDARD_BYTES} bytes`);
+  throw new Error(`${output} exceeds ${cap} bytes at the ${format} quality floor (${floor})`);
 }
 
 // Measure a variant against its reference; if the kept file fails
@@ -214,22 +222,33 @@ function validateAudioSource(file) {
   return { duration };
 }
 
-function encodeAudio(input, output, variant) {
-  execFileSync('ffmpeg', [
-    '-y',
-    '-i', input,
-    '-ar', '48000',
-    '-b:a', `${variant.bitrate / 1000}k`,
-    '-codec:a', variant.encoder,
-    output
-  ], { stdio: 'pipe' });
+async function encodeAudio(input, output, variant) {
+  // Encode beside the target and rename into place (same atomicity
+  // pattern as writeFileAtomic for images): a failed ffmpeg run must
+  // never leave a truncated file at the published path.
+  const ext = path.extname(output);
+  const tmp = `${output.slice(0, -ext.length)}.tmp${ext}`;
+  try {
+    execFileSync('ffmpeg', [
+      '-y',
+      '-i', input,
+      '-ar', '48000',
+      '-b:a', `${variant.bitrate / 1000}k`,
+      '-codec:a', variant.encoder,
+      tmp
+    ], { stdio: 'pipe' });
+    await fs.rename(tmp, output);
+  } catch (err) {
+    await fs.rm(tmp, { force: true }).catch(() => {});
+    throw err;
+  }
 }
 
 async function ensureAudio(input, output, variant) {
   if (await fs.stat(output).then(() => true).catch(() => false)) {
     validateAudio(output, variant.codec, variant.format, variant.minimumBitrate, variant.maximumBitrate);
   }
-  if (!(await isFresh(input, output))) encodeAudio(input, output, variant);
+  if (!(await isFresh(input, output))) await encodeAudio(input, output, variant);
   validateAudio(output, variant.codec, variant.format, variant.minimumBitrate, variant.maximumBitrate);
 }
 
@@ -288,9 +307,15 @@ export async function buildImages(root = process.cwd()) {
   for (const file of files) {
     const input = path.join(frameSourceDirectory, file);
     const stem = path.parse(file).name;
-    if (/\\.svg$/i.test(file)) {
+    if (/\.svg$/i.test(file)) {
       const buf = await fs.readFile(input);
-      sanitizeSvg(buf);
+      try {
+        sanitizeSvg(buf);
+      } catch (err) {
+        // T027: sanitization failures name the frame (code preserved).
+        err.message = `${file}: ${err.message}`;
+        throw err;
+      }
     }
     verifySidecar(input);
     const meta = await sharp(input, { failOn: 'error' }).metadata();
