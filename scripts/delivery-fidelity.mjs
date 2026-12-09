@@ -1,4 +1,8 @@
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import sharp from 'sharp';
 
 export const FIDELITY_THRESHOLDS = Object.freeze({
   ssimStandard: 0.95,
@@ -13,6 +17,29 @@ export const FIDELITY_THRESHOLDS = Object.freeze({
 });
 
 export async function measureFidelity(variantPath, referencePath) {
+  // Decode both inputs to PNG through sharp (lockfile-pinned, hence
+  // identical in every environment) before ffmpeg measures: letting
+  // ffmpeg decode AVIF/WebP directly made the metric depend on the
+  // toolchain's decoder/format negotiation (same pair: SSIM-pass
+  // locally on ffmpeg 8, SSIM 0.926 on CI ffmpeg 6 — cycle #11).
+  // ffmpeg then only does metric math on same-format inputs.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidelity-'));
+  try {
+    const variantPng = path.join(tmpDir, 'variant.png');
+    const referencePng = path.join(tmpDir, 'reference.png');
+    try {
+      await sharp(variantPath, { failOn: 'error' }).png().toFile(variantPng);
+      await sharp(referencePath, { failOn: 'error' }).png().toFile(referencePng);
+    } catch (e) {
+      throw new Error(`fidelity measurement failed (decode): ${e.message}`);
+    }
+    return await measurePngPair(variantPng, referencePng);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+async function measurePngPair(variantPath, referencePath) {
   // ffmpeg prints SSIM/PSNR stats to stderr even on success; the old
   // execFileSync success path discarded stderr, so every measurement
   // silently fell through to the {ssim: 1, psnr: 99} defaults below

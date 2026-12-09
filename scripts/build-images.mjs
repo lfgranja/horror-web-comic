@@ -111,7 +111,11 @@ async function encodeImage(input, output, width, format, isLight) {
 // regenerate it once from the master and measure again. A genuine
 // encoder/threshold failure still throws after the retry.
 async function measureWithRegeneration(input, output, refPath, width, format, isLight) {
-  const measure = async () => assertFidelity(await measureFidelity(output, refPath), { light: isLight });
+  const measure = async () => {
+    const result = await measureFidelity(output, refPath);
+    console.info(`fidelity ${path.basename(output)}: ssim=${result.ssim} psnr=${result.psnr}`);
+    return assertFidelity(result, { light: isLight });
+  };
   try {
     await measure();
   } catch {
