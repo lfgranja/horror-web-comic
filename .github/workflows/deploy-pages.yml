@@ -1,0 +1,74 @@
+name: Deploy to GitHub Pages
+
+# Publishes dist/ to GitHub Pages on every push to main (SWE decision
+# 2026-12-09, desbloqueio interview D2). Merges to dev do not publish.
+# The environment restriction to main is enforced by the job-level
+# `if:` guards below (deterministic in-workflow, no settings needed);
+# the github-pages environment may additionally restrict branches in
+# repository settings as defense in depth.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install media tools required by the production build
+        # scripts/build.mjs probes audio with ffprobe; mirror the CI
+        # gate job, which installs ffmpeg explicitly
+        # (.github/workflows/ci.yml, "Install system media tools").
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Production build
+        # Validates manifests and enforces budget.json; assets/ is
+        # committed, so build:images is not needed here.
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
