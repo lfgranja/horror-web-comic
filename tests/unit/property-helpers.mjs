@@ -45,4 +45,3 @@ export function randomSidecarDoc(prng) {
 export function randomImagePair(prng) {
   return { variant: Buffer.alloc(0), reference: Buffer.alloc(0) };
 }
-EOF
