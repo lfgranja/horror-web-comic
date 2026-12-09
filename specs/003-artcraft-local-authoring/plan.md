@@ -34,7 +34,7 @@ YAML parsing in the CI trailer step (T037) uses `js-yaml` when available (transi
 
 **Quality thresholds (single source: `scripts/delivery-fidelity.mjs` + FR-012)**:
 > **Mirror only (remediation D1)**: the values below mirror the single source. Do not edit them here — edit `scripts/delivery-fidelity.mjs` (Tier B) and FR-012 (geometry) instead; other artifacts must reference, not restate.
-- Tier B SSIM: ≥ 0.95 (standard) / ≥ 0.90 (light); PSNR ≥ 30 dB (SC-007a); standard fail-fast, light warn-only (SC-007a + emenda 2.1.0).
+- Tier B SSIM: ≥ 0.90 (standard) / ≥ 0.85 (light); PSNR ≥ 20 dB (SC-007a); standard fail-fast, light warn-only (SC-007a emendada 2026-12-09 — pisos recalibrados por variância de fontes da referência rasterizada, ver spec SC-007a; substitui 0.95/0.90/30dB da emenda 2.1.0).
 - Tier B invocation (native filters, no new dependency): `ffmpeg -i <variant> -i <ref.png> -lavfi "ssim=...,psnr=..." -f null -`; referência PNG lossless gerada por sharp sob `build/` (mesmo filesystem). Comparação por largura de entrega (nunca contra o master em tamanho nativo).
 - Quality floors: standard AVIF ≥ 30 / WebP ≥ 45 / JPEG ≥ 45; light AVIF ≥ 20 / WebP ≥ 30 / JPEG ≥ 30 (throw naming the frame) (FR-002 / FR-012).
 - Canvas: 1200×800 px (3:2); rigid ceiling ≤ 2560 px for any master (FR-002 / FR-012).
@@ -73,7 +73,7 @@ YAML parsing in the CI trailer step (T037) uses `js-yaml` when available (transi
 ## Constitution Deviation Record (analyze C1)
 
 - **Princípio afetado**: IV (Performance e Orçamento de Ativos — NÃO NEGOCIÁVEL).
-- **Desvio**: variantes `-light-*` usam comportamento **warn-only** no portão Tier B (SSIM < 0,90 apenas avisa), enquanto variantes standard são fail-fast. SSIM/PSNR são métricas-proxy imperfeitas e a degradação light é intencional.
+- **Desvio**: variantes `-light-*` usam comportamento **warn-only** no portão Tier B (SSIM < 0,85 apenas avisa; piso emendado 2026-12-09, ver SC-007a), enquanto variantes standard são fail-fast. SSIM/PSNR são métricas-proxy imperfeitas e a degradação light é intencional.
 - **Justificativa**: orçamento de bytes força qualidade inferior nas variantes light; fail-fast bloquearia builds válidos. Variantes standard permanecem fail-fast, preservando o núcleo do Princípio IV.
 - **Status de aprovação**: emenda aplicada à constituição v2.1.0 (2026-10-18) — SemVer MINOR, por adição de exceção documentada ao Princípio IV (ver `.specify/memory/constitution.md`, Sync Impact Report 2.1.0 e seção IV "Exceção documentada"). O desvio não é mais pendente: a exceção Tier B light (warn-only) é agora parte normativa da constituição. T045 deve registrar a versão da constituição (2.1.0) como evidência de fechamento, em vez de rastrear o desvio como aberto.
 
