@@ -24,6 +24,7 @@
 - Range inválido agora **propaga erro** (fail-closed) em vez do fallback silencioso para `HEAD~1` do stub — em CI, range quebrado deve ser vermelho visível, não verde vacuo.
 - Commits de merge são pulados (convenção: trailers valem para commits de autor); os commits integrados são validados nas próprias entradas do range.
 - A base forward-only é o merge-base na implementação (`19be3cd`), conforme T036; violações pré-base conhecidas (ex. `32fea4b`) ficam grandfathered — provado por range explícita que as alcança e falha.
+- **Correções da ACR rodada 1 (PR #215)**: (B1, blocker) o hash de cada registro do `git log` após o primeiro carrega o LF separador entre registros `%x1e` — sem `trim()`, `diff-tree` falhava e o commit era pulado silenciosamente (só o mais novo era validado); corrigido com regressão multi-commit. (M-push) em evento `push` o range por merge-base era vazio — agora `HEAD^1..HEAD` revalida os commits introduzidos (merges pulados, autores rechecados); o ponto autoritativo segue sendo o contexto `pull_request`. (M-órfãos) a delegação ao build gate era falsa (`findOrphanSidecars` sem caller; `verifySidecar` no-op sem sidecar) — checks de master-sem-sidecar e sidecar-órfão entraram no loop de `ci-trailers` via `ls-tree` no commit.
 
 ## Local verification
 

@@ -163,6 +163,59 @@ test('CLI entrypoint: exit 1 on violation, exit 0 when clean (T040)', () => {
   assert.match(out, /ci-trailers: OK/);
 });
 
+test('multi-commit range validates every commit, not only the newest (ACR B1 regression)', () => {
+  const dir = makeRepo();
+  writeMedia(dir);
+  commitMedia(dir, 'feat: author frame without trailers');
+  fs.writeFileSync(path.join(dir, 'notes.txt'), 'newer clean commit\n');
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'docs: newer clean commit');
+  assert.throws(
+    () => validateCommitTrailers('HEAD~2..HEAD', { cwd: dir }),
+    /missing Authored-With trailer/
+  );
+});
+
+test('changed master without a sibling sidecar fails', () => {
+  const dir = makeRepo();
+  const framesDir = path.join(dir, 'media-src', 'frames');
+  fs.mkdirSync(framesDir, { recursive: true });
+  fs.writeFileSync(path.join(framesDir, 'frame-01.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+  commitMedia(dir, GOOD_TRAILERS);
+  assert.throws(
+    () => validateCommitTrailers('HEAD~1..HEAD', { cwd: dir }),
+    /has no sidecar/
+  );
+});
+
+test('changed sidecar without a master at the commit is an orphan and fails', () => {
+  const dir = makeRepo();
+  const framesDir = path.join(dir, 'media-src', 'frames');
+  fs.mkdirSync(framesDir, { recursive: true });
+  fs.writeFileSync(path.join(framesDir, 'frame-99.json'), JSON.stringify(sidecarDoc(), null, 2));
+  commitMedia(dir, GOOD_TRAILERS);
+  assert.throws(
+    () => validateCommitTrailers('HEAD~1..HEAD', { cwd: dir }),
+    /orphan sidecar/
+  );
+});
+
+test('resolveRange uses HEAD^1..HEAD in push-event context', () => {
+  const prev = process.env.GITHUB_EVENT_NAME;
+  const prevRange = process.env.GIT_RANGE;
+  const prevBase = process.env.GITHUB_BASE_REF;
+  process.env.GITHUB_EVENT_NAME = 'push';
+  delete process.env.GITHUB_BASE_REF;
+  delete process.env.GIT_RANGE;
+  try {
+    assert.equal(resolveRange(), 'HEAD^1..HEAD');
+  } finally {
+    if (prev === undefined) delete process.env.GITHUB_EVENT_NAME; else process.env.GITHUB_EVENT_NAME = prev;
+    if (prevRange !== undefined) process.env.GIT_RANGE = prevRange;
+    if (prevBase !== undefined) process.env.GITHUB_BASE_REF = prevBase;
+  }
+});
+
 test('FORWARD_ONLY_BASE is a full SHA and resolveRange yields a ..HEAD range', () => {
   assert.match(FORWARD_ONLY_BASE, /^[0-9a-f]{40}$/);
   const range = resolveRange({ cwd: path.dirname(SCRIPT_PATH) });
