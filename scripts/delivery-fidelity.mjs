@@ -2,7 +2,8 @@ import sharp from 'sharp';
 
 export const FIDELITY_THRESHOLDS = Object.freeze({
   // SSIM floors recalibrated 0.95/0.90 -> 0.90/0.85 in cycle 80/20
-  // #14: every master carries <text font-family="sans-serif">, and
+  // #14: every master carries <text> with a system font family
+  // (sans-serif, except frame-03's monospace), and
   // the reference PNG is rasterized per run — font rendering differs
   // across environments (same committed pair: SSIM 0.9698 local vs
   // 0.9306 on CI ffmpeg 6 runner fonts). The floor's remaining role
@@ -14,10 +15,10 @@ export const FIDELITY_THRESHOLDS = Object.freeze({
   // Recalibrated 30 -> 25 dB in cycle 80/20 #11, then 25 -> 20 dB in
   // cycle #14 with the JS metric: the reference PNG is rasterized
   // from the SVG master per run, and every master carries
-  // <text font-family="sans-serif">, so glyph rendering differs by
-  // host fonts (legit committed encodes measure PSNR 24.6-52 dB in
-  // CI vs 38-52 locally; fresh encodes in the same CI env measure
-  // >= 39.99 dB). 20 dB keeps catastrophic-failure detection
+  // <text> with a system font family (sans-serif/monospace), so glyph
+  // rendering differs by host fonts (legit committed encodes measure
+  // PSNR 24.6-52 dB in CI vs 38-52 locally; fresh encodes in the same
+  // CI env measure >= 39.99 dB). 20 dB keeps catastrophic-failure detection
   // (garbage measures ~6 dB) with margin under the legit CI minimum;
   // staleness is handled structurally (alpha-freshness + regen).
   psnrFloor: 20
