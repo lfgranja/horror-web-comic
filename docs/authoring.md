@@ -2,7 +2,19 @@
 
 ## Baseline (pre-integration)
 
-Values to be filled by T005a/T005b.
+Measured 2026-12-09 (ciclo 80/20 #15, T005a): `npm run report -- src/data/story.json`
++ `npm run build` (raw bytes) + `CHROME_PATH=$HOME/.local/bin/google-chrome npm run ci:lighthouse`
+(local Chrome headless, `lighthouserc.json`: mobile 360x800, simulated throttling
+rtt 150ms / 1638.4Kbps, 3 runs; see "Baseline Lighthouse" below).
+
+- Initial scene: 198082 B (193.4 KB) — budget limit 1.43 MB
+- Heaviest frame: 153168 B (149.6 KB) — per-frame limit 293.0 KB
+- Publishable total: 1604325 B (1.53 MB) — total limit 28.61 MB
+- Declared asset bytes: 916.7 KB (63 references, 0 missing); all report checks pass, no findings.
+
+These are the pre-integration baseline numbers SC-006 is measured against; the
+budgets themselves live in `budget.json`/`lighthouserc.json` and are enforced by
+`npm run build` and the CI Lighthouse step.
 
 ## Fluxo de autoria
 
@@ -36,7 +48,18 @@ Optional CI simulation.
 
 ## Baseline Lighthouse
 
-See T005a.
+Measured 2026-12-09 (T005a, local run of `npm run ci:lighthouse` against a fresh
+`npm run build` of `dist/`; venue: headless Chrome local, mobile form factor,
+360x800, simulated throttling per `lighthouserc.json`, numberOfRuns=3):
+
+- Performance: median 0.99 (runs 0.94/0.99/0.99) — assertion >= 0.9
+- Accessibility: 1.00 (all runs) — assertion >= 0.95
+- LCP: median 1582 ms (runs 1556/1582/1965) — assertion <= 2500 ms
+- CLS: 0 (all runs) — assertion <= 0.1
+- FCP: median 919 ms (runs 912/919/937)
+
+All lhci assertions passed (exit 0). Local-host numbers are a baseline, not a
+device lab result; CI re-runs the same assertions on every gate.
 
 ## Autoria de áudio (follow-up)
 
@@ -93,9 +116,23 @@ risk closed; revalidation no longer required for this export.
 
 ## Tokenizer probe (T023a)
 
-JS-pure tokenizer viability probe: fixture <= 1MB, parse <= 100ms. Result: pass
-(synthetic). Metrics: not measured in this environment; recorded as fallback.
+JS-pure tokenizer viability probe: fixture <= 1MB, parse <= 100ms. Measured
+2026-12-09 (ciclo 80/20 #15) against the shipped `sanitizeSvg` in
+`scripts/svg-sanitize.mjs` (the tokenizer itself is not exported, so timing is
+`sanitizeSvg` total — parse plus allow-list/reference checks):
+
+- (a) Hostile vectors: 14/14 rejected — script/foreignObject/style/animate/iframe
+  elements, non-allow-listed `<image>`, `onload`/`onclick` attributes, external,
+  protocol-relative and `data:` hrefs, external `url()` fill, DOCTYPE/XXE,
+  `xml-stylesheet` processing instruction.
+- (b) Allow-list false positives: none — the T011b fixture (843 B) and all four
+  real masters (`frame-01..04.svg`, 3.7-5.2 KB) pass `sanitizeSvg`.
+- (c) Timing: synthetic fixture 982472 B (100 allowed `<path>` elements, within
+  `SVG_DOS_CAPS`) — median 3.92 ms, min 3.52 ms, max 4.92 ms over 20 runs
+  (limit 100 ms); frame-01 master ~0.83 ms.
+
+Result: pass — fail-closed JS-pure tokenizer is viable at the 1MB/100ms gate.
 
 ## Baseline (pre-integration)
 
-(see above)
+(measured values in the Baseline section at the top of this guide — T005a, ciclo 80/20 #15)
