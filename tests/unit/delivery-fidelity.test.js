@@ -12,13 +12,13 @@ import { FIDELITY_THRESHOLDS, assertFidelity, measureFidelity } from '../../scri
 // every measurement fall back to {ssim: 1, psnr: 99} (cycle #11).
 
 test('FIDELITY_THRESHOLDS pins the recalibrated values (see delivery-fidelity.mjs)', () => {
-  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.9, ssimLight: 0.85, psnrFloor: 25 });
+  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.9, ssimLight: 0.85, psnrFloor: 20 });
 });
 
 test('assertFidelity standard: passes above thresholds, throws below them', () => {
   assert.doesNotThrow(() => assertFidelity({ ssim: 0.99, psnr: 40 }, { light: false }));
   assert.throws(() => assertFidelity({ ssim: 0.89, psnr: 40 }, { light: false }), /standard variant SSIM/);
-  assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 24.9 }, { light: false }), /PSNR 24\.9 below 25/);
+  assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 19.9 }, { light: false }), /PSNR 19\.9 below 20/);
   assert.throws(() => assertFidelity({ ssim: 0.99, psnr: NaN }, { light: false }), /PSNR/);
 });
 

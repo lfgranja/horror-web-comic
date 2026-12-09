@@ -11,13 +11,16 @@ export const FIDELITY_THRESHOLDS = Object.freeze({
   // regeneration in build-images, not by SSIM discrimination.
   ssimStandard: 0.9,
   ssimLight: 0.85,
-  // Recalibrated 30 -> 25 dB in cycle 80/20 #11: the 30 dB floor was
-  // set unmeasured (the parser masked every measurement to 99), and
-  // PSNR varies ~16 dB across ffmpeg versions on identical pixels
-  // (45.3 dB local ffmpeg 8 vs 29.3 dB CI ffmpeg 6 on frame-01-320),
-  // while SSIM is stable (~0.99 both). 25 dB still catches every
-  // genuinely stale encode observed (15-21 dB) with margin.
-  psnrFloor: 25
+  // Recalibrated 30 -> 25 dB in cycle 80/20 #11, then 25 -> 20 dB in
+  // cycle #14 with the JS metric: the reference PNG is rasterized
+  // from the SVG master per run, and every master carries
+  // <text font-family="sans-serif">, so glyph rendering differs by
+  // host fonts (legit committed encodes measure PSNR 24.6-52 dB in
+  // CI vs 38-52 locally; fresh encodes in the same CI env measure
+  // >= 39.99 dB). 20 dB keeps catastrophic-failure detection
+  // (garbage measures ~6 dB) with margin under the legit CI minimum;
+  // staleness is handled structurally (alpha-freshness + regen).
+  psnrFloor: 20
 });
 
 // Fidelity is measured in-process over sharp-decoded raw pixels
