@@ -255,18 +255,24 @@ test('resolveRange uses the push event before..after range when payload exists',
 });
 
 test('resolveRange uses HEAD^1..HEAD in push-event context', () => {
-  const prev = process.env.GITHUB_EVENT_NAME;
-  const prevRange = process.env.GIT_RANGE;
-  const prevBase = process.env.GITHUB_BASE_REF;
+  const saved = {
+    event: process.env.GITHUB_EVENT_NAME,
+    path: process.env.GITHUB_EVENT_PATH,
+    range: process.env.GIT_RANGE,
+    base: process.env.GITHUB_BASE_REF
+  };
   process.env.GITHUB_EVENT_NAME = 'push';
+  // Actions runners always set GITHUB_EVENT_PATH (with a real payload);
+  // the fallback path must be exercised with it absent.
+  delete process.env.GITHUB_EVENT_PATH;
   delete process.env.GITHUB_BASE_REF;
   delete process.env.GIT_RANGE;
   try {
     assert.equal(resolveRange(), 'HEAD^1..HEAD');
   } finally {
-    if (prev === undefined) delete process.env.GITHUB_EVENT_NAME; else process.env.GITHUB_EVENT_NAME = prev;
-    if (prevRange !== undefined) process.env.GIT_RANGE = prevRange;
-    if (prevBase !== undefined) process.env.GITHUB_BASE_REF = prevBase;
+    for (const [k, v] of [['GITHUB_EVENT_NAME', saved.event], ['GITHUB_EVENT_PATH', saved.path], ['GIT_RANGE', saved.range], ['GITHUB_BASE_REF', saved.base]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
   }
 });
 
