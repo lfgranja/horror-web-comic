@@ -11,14 +11,14 @@ import { FIDELITY_THRESHOLDS, assertFidelity, measureFidelity } from '../../scri
 // regression cover for the stderr-discarding parse bug that made
 // every measurement fall back to {ssim: 1, psnr: 99} (cycle #11).
 
-test('FIDELITY_THRESHOLDS pins the T014 values', () => {
-  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.95, ssimLight: 0.9, psnrFloor: 30 });
+test('FIDELITY_THRESHOLDS pins the T014 values (psnrFloor recalibrated 30->25, see delivery-fidelity.mjs)', () => {
+  assert.deepEqual({ ...FIDELITY_THRESHOLDS }, { ssimStandard: 0.95, ssimLight: 0.9, psnrFloor: 25 });
 });
 
 test('assertFidelity standard: passes above thresholds, throws below them', () => {
   assert.doesNotThrow(() => assertFidelity({ ssim: 0.99, psnr: 40 }, { light: false }));
   assert.throws(() => assertFidelity({ ssim: 0.94, psnr: 40 }, { light: false }), /standard variant SSIM/);
-  assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 29.9 }, { light: false }), /PSNR 29\.9 below 30/);
+  assert.throws(() => assertFidelity({ ssim: 0.99, psnr: 24.9 }, { light: false }), /PSNR 24\.9 below 25/);
   assert.throws(() => assertFidelity({ ssim: 0.99, psnr: NaN }, { light: false }), /PSNR/);
 });
 
@@ -50,6 +50,19 @@ test('measureFidelity parses real ffmpeg stats instead of masked defaults', asyn
   assert.ok(result.ssim < 0.1, `expected near-zero SSIM for black-vs-grey, got ${result.ssim}`);
   assert.ok(result.psnr < 30, `expected low PSNR for black-vs-grey, got ${result.psnr}`);
   assert.throws(() => assertFidelity(result, { light: false }), /PSNR/);
+});
+
+test('measureFidelity fails closed on missing, corrupt or mismatched inputs', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidelity-'));
+  const grey = await solidPng(dir, 'grey.png', '#808080');
+  const corrupt = path.join(dir, 'corrupt.png');
+  fs.writeFileSync(corrupt, 'not an image');
+  const small = path.join(dir, 'small.png');
+  await sharp({ create: { width: 32, height: 32, channels: 3, background: '#808080' } }).png().toFile(small);
+
+  await assert.rejects(() => measureFidelity(path.join(dir, 'missing.png'), grey), /fidelity measurement failed/);
+  await assert.rejects(() => measureFidelity(corrupt, grey), /fidelity measurement failed/);
+  await assert.rejects(() => measureFidelity(small, grey), /fidelity measurement failed/);
 });
 
 test('measureFidelity of identical images passes the standard gate', async () => {

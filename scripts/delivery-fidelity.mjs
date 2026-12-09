@@ -3,7 +3,13 @@ import { spawnSync } from 'node:child_process';
 export const FIDELITY_THRESHOLDS = Object.freeze({
   ssimStandard: 0.95,
   ssimLight: 0.90,
-  psnrFloor: 30
+  // Recalibrated 30 -> 25 dB in cycle 80/20 #11: the 30 dB floor was
+  // set unmeasured (the parser masked every measurement to 99), and
+  // PSNR varies ~16 dB across ffmpeg versions on identical pixels
+  // (45.3 dB local ffmpeg 8 vs 29.3 dB CI ffmpeg 6 on frame-01-320),
+  // while SSIM is stable (~0.99 both). 25 dB still catches every
+  // genuinely stale encode observed (15-21 dB) with margin.
+  psnrFloor: 25
 });
 
 export async function measureFidelity(variantPath, referencePath) {
@@ -20,6 +26,14 @@ export async function measureFidelity(variantPath, referencePath) {
     '-f', 'null', '-'
   ], { encoding: 'utf8' });
   if (result.error) throw result.error;
+  // Fail closed on ffmpeg failure (missing/corrupt/dimension-mismatched
+  // inputs): without this, unparseable runs fell through to the
+  // {ssim: 1, psnr: 99} defaults below and passed every threshold
+  // (ACR PR #218 blocker, reproduced with statuses 254/69/234).
+  if (result.status !== 0) {
+    const tail = String(result.stderr || '').trim().split('\n').slice(-3).join(' ');
+    throw new Error(`fidelity measurement failed (ffmpeg exit ${result.status}): ${tail}`);
+  }
   const text = `${result.stdout || ''}\n${result.stderr || ''}`;
   let ssim = NaN;
   let psnr = NaN;

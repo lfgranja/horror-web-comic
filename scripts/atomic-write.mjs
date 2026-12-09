@@ -6,11 +6,12 @@ export async function writeFileAtomic(targetPath, data) {
   const dir = path.dirname(targetPath);
   await fs.mkdir(dir, { recursive: true });
   const tmp = path.join(dir, `.${path.basename(targetPath)}.${crypto.randomUUID()}.tmp`);
-  await fs.writeFile(tmp, data);
   try {
+    await fs.writeFile(tmp, data);
     await fs.rename(tmp, targetPath);
   } catch (err) {
-    await fs.rm(tmp, { force: true });
+    // Best-effort temp cleanup; never mask the original failure.
+    await fs.rm(tmp, { force: true }).catch(() => {});
     throw err;
   }
 }
