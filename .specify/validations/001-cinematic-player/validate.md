@@ -41,3 +41,10 @@ Conforme tasks abertas e critérios da spec/quickstart (exemplos representativos
 ## Próximo passo
 
 - Fechar/registrar evidências pendentes (ESC-HWC-20261111-002/003), atualizar tasks/artefatos de evidência, e então reavaliar R4; só após aprovação sustentar R7.
+
+## Addendum 2026-12-09 (evidence refresh, no status promotion)
+
+- [EV] CI verde para `dev@87be4bcb` (2026-12-09T23:31:31Z): `ci` run 48431283143 SUCCESS (gate + 5 projetos E2E + webkit-layout-gate + macos-webkit-compositor + ci-required); `SDD Gate` 48431283388 SUCCESS.
+- [EV] Local (2026-12-09): `npm run validate` PASS; `npm run test:unit` PASS 315/315.
+- [NV] Sem novas evidências humanas (usabilidade n>=10), sem auditoria manual AT/real screen-reader, sem certificação Safari/iOS real em hardware, sem medição FPS física SC-018 em dispositivo de referência.
+- **Veredito permanece NOT APPROVED (CONDITIONAL/PARCIAL).** Ver matriz de 33 tarefas: `specs/001-cinematic-player/notes/spec001-closure-evidence-2026-12-09.md`.
