@@ -15,7 +15,7 @@
 | 3 | New unit guard | `node --test tests/unit/entry-manifest.test.js` | **PASS 2/2** | catalog entries match `data-story-manifest`; entries/manifests unique |
 | 4 | Full unit suite | `npm run test:unit` | **PASS 317/317, 0 fail, 0 skipped** | `1..317`; prior suite was 315, two new guards added |
 | 5 | Production build | `npm run build` | **PASS** | `17,547` script bytes; `4,271` style bytes; initial `198,082`; max frame `153,168`; total `1,604,325` |
-| 6 | Focused E2E (desktop Chromium) | `npx playwright test tests/e2e/story-routing.spec.js --project=desktop-chromium` | **PASS 3/3** | index main; alojamento `o-alojamento`; fixture override `test-story` |
+| 6 | Focused E2E (desktop Chromium) | `npx playwright test tests/e2e/story-routing.spec.js --project=desktop-chromium` | **PASS 4/4** | index main; alojamento `o-alojamento`; fixture override `test-story`; unsafe declaration fails closed |
 | 7 | Entry-routing E2E, full matrix | `npx playwright test tests/e2e/story-routing.spec.js` | **PASS 20/20** | 4 tests × 5 projects (mobile/desktop Chromium/WebKit/Firefox) |
 | 8 | Production dist spec | `npx playwright test tests/zz-boot-manifest.spec.js --project=desktop-chromium` | **PASS 9/9** | includes new `dist/alojamento.html` identity + production `?story=` isolation |
 | 9 | Existing latch spec | `npx playwright test tests/e2e/sensory-memory.spec.js --project=desktop-chromium` | **PASS 3/3** | now asserts `story.id=o-alojamento` |

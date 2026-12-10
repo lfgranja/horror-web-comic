@@ -342,25 +342,6 @@ export class CinematicPlayer {
     this.audio.setPaused(true);
     this.index = target;
     const frame = this.frames[this.index].frame;
-    if (this.currentNavigationDelta < 0 && frame.memoryIllusion) {
-      const illusion = frame.memoryIllusion;
-      if (!this.latchedIllusions.has(frame.id)) {
-        this.image.classList.add(illusion.cssClass || 'memory-distortion');
-        if (illusion.description) this.description.textContent = illusion.description;
-        if (illusion.alt) this.image.alt = illusion.alt;
-        this.latchedIllusions.add(frame.id);
-        try { globalThis.sessionStorage?.setItem(`hwc.latched:${this.story.id}`, JSON.stringify([...this.latchedIllusions])); } catch {}
-        try { this.audio.shockDrop?.(illusion.durationMs || 250); } catch {}
-        clearTimeout(this.fxTimer);
-        this.fxTimer = setTimeout(() => this.image.classList.remove(illusion.cssClass || 'memory-distortion'), illusion.durationMs || 250);
-      } else {
-        this.image.classList.add(illusion.cssClass || 'memory-distortion');
-        if (illusion.description) this.description.textContent = illusion.description;
-        if (illusion.alt) this.image.alt = illusion.alt;
-        try { if (typeof this.audio.attenuateSting === 'function') this.audio.attenuateSting(0.2); } catch {}
-        try { this.audio.shockDrop?.(Math.min(illusion.durationMs || 250, 150)); } catch {}
-      }
-    }
     this.status = shouldPlay ? 'playing' : 'paused';
     // T202: arriving at the last frame by manual navigation must reach the ended
     // state, not just render the final frame paused with no indication the story
@@ -370,6 +351,29 @@ export class CinematicPlayer {
     if (!shouldPlay && target === this.frames.length - 1) this.status = 'ended';
     this.storage.saveProgress(this.frames[this.index].frame.id);
     this.render();
+    // Apply the backward memory illusion only after render(): render()
+    // restores the canonical alt and schedules the normal description
+    // announcement, so applying the illusion first would be overwritten
+    // in the same tick (alt) and again after the announce debounce.
+    if (this.currentNavigationDelta < 0 && frame.memoryIllusion) {
+      const illusion = frame.memoryIllusion;
+      this.image.classList.add(illusion.cssClass || 'memory-distortion');
+      if (illusion.description) {
+        this.description.textContent = illusion.description;
+        this.a11y.announce(illusion.description);
+      }
+      if (illusion.alt) this.image.alt = illusion.alt;
+      if (!this.latchedIllusions.has(frame.id)) {
+        this.latchedIllusions.add(frame.id);
+        try { globalThis.sessionStorage?.setItem(`hwc.latched:${this.story.id}`, JSON.stringify([...this.latchedIllusions])); } catch {}
+        try { this.audio.shockDrop?.(illusion.durationMs || 250); } catch {}
+        clearTimeout(this.fxTimer);
+        this.fxTimer = setTimeout(() => this.image.classList.remove(illusion.cssClass || 'memory-distortion'), illusion.durationMs || 250);
+      } else {
+        try { if (typeof this.audio.attenuateSting === 'function') this.audio.attenuateSting(0.2); } catch {}
+        try { this.audio.shockDrop?.(Math.min(illusion.durationMs || 250, 150)); } catch {}
+      }
+    }
     if (shouldPlay) {
       this.audio.setPaused(false);
       this.schedule();

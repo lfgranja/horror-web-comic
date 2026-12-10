@@ -611,6 +611,22 @@ export function firstFramePicture(manifest) {
  * Throws rather than silently no-oping: a restyled shell that no longer matches
  * these anchors is a build failure, not a quiet return to a 2.9 s LCP.
  */
+export function assertEntryShellParity(html, expectedManifest, expectedTitle, htmlName = 'entry.html') {
+  const declared = /<main\b[^>]*\bdata-story-manifest="([^"]+)"/i.exec(html)?.[1] ?? null;
+  if (declared !== expectedManifest) {
+    throw mediaError(`${htmlName} declares data-story-manifest="${declared}" but the catalog manifest is "${expectedManifest}"`, 'build-invalid');
+  }
+  const heading = /<h1\b[^>]*\bid="story-title"[^>]*>([^<]+)<\/h1>/i.exec(html)?.[1]?.trim() ?? null;
+  if (heading !== expectedTitle) {
+    throw mediaError(`${htmlName} ships #story-title "${heading}" but the manifest title is "${expectedTitle}"`, 'build-invalid');
+  }
+  const title = /<title>([^<]+)<\/title>/i.exec(html)?.[1]?.trim() ?? null;
+  if (title !== expectedTitle) {
+    throw mediaError(`${htmlName} ships <title> "${title}" but the manifest title is "${expectedTitle}"`, 'build-invalid');
+  }
+  return true;
+}
+
 export function injectFirstFramePicture(html, manifest) {
   const picture = firstFramePicture(manifest);
   if (!picture) throw mediaError('the manifest has no first frame to preload into index.html', 'build-invalid');
@@ -725,6 +741,7 @@ export async function build(options = {}) {
     const htmlName = entry.entryHtml || 'index.html';
     const htmlPath = path.join(dist, htmlName);
     let html = await fs.readFile(htmlPath, 'utf8');
+    assertEntryShellParity(html, entry.manifest || 'src/data/story.json', manifest.title, htmlName);
     html = injectFirstFramePicture(html, manifest);
     for (const file of styleFiles) {
       const baseName = file.replace(/-.*\.css$/, '.css');

@@ -15,12 +15,13 @@
     "test:e2e": "playwright test tests/e2e",
     "test:perf": "playwright test tests/perf",
     "test:perf:webkit": "playwright test tests/perf/fps.spec.js --project=mobile-webkit --project=desktop-webkit",
+    "test:dist": "npx playwright test tests/zz-boot-manifest.spec.js --project=desktop-chromium",
     "lhci": "lhci autorun",
     "validate": "node scripts/validate-manifest.mjs",
     "report": "node scripts/compatibility-report.mjs",
     "build:images": "node scripts/build-images.mjs",
     "build": "npm run validate && node scripts/build.mjs",
-    "ci": "npm run preflight && npm run validate && npm run test:unit && npm run build:images && npm run build && npm run test:e2e && npm run test:perf",
+    "ci": "npm run preflight && npm run validate && npm run test:unit && npm run build:images && npm run build && npm run test:dist && npm run test:e2e && npm run test:perf",
     "ci:lighthouse": "npm run lhci"
   },
   "devDependencies": {
