@@ -3,7 +3,7 @@
 Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado por ICE/80-20 (Impacto × Confiança ÷ Esforço).
 
 > **Atualizado em:** 2026-12-10 (verificação local + inspeção de `origin/dev`/`origin/main`/PRs/CI). Histórico 2026-11-12/2026-12-07 preservado abaixo.
-> **Branch/repo:** `dev` local = `origin/dev` @ `be493e7`; `origin/main` @ `43f1b43` (promoção #242 mergeada pelo SWE em 2026-12-10). PRs abertos: nenhum. PRs #236/#239/#240/#241/#242 mergeados. Sem worktrees ativas além do checkout principal.
+> **Branch/repo:** `dev` local = `origin/dev` @ `be493e7`; `origin/main` @ `43f1b43` (promoção #242 mergeada pelo SWE em 2026-12-10). Abertura sem worktrees ativas além do checkout principal (exceto a worktree/PR #243 deste sync, em curso). PRs abertos: nenhum além do #243. PRs #236/#239/#240/#241/#242 mergeados.
 > **Verificado agora (local, 2026-12-10):** `npm run validate` PASS; `npm run test:unit` PASS **319/319**; `npm run preflight` 16/16; `npm run build` PASS.
 > **Bugs:** 40 diretórios em `.specify/bugs/`, todos com `assessment.md` + `fix.md` + `test.md`.
 
@@ -16,7 +16,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado por ICE/
 | Specs (SDD) | 001 **196/228 (32 abertas)** (T070 fechada com evidência CI 2026-12-09); 002 26/26; 003 68/68; 004 63/63; 005 56/56 | `specs/*/tasks.md` |
 | R4/R7 (origin/dev) | 001 CONDITIONAL/NOT READY (única exceção baseline, expira 2027-01-30). 002/003/004/005 **APPROVED/RELEASED** (retroativos; 002/005 re-graduados em 2026-12-09) | `.specify/validations/*`, `.specify/releases/*`, `docs/governance/sdd-chain-baseline.json` |
 | Assessments | 4 completos; `artcraft-horror-comic-reform` = needs-clarification; `ci-cd-path-aware-repagination` = go (faseado) | `.specify/assessments/*/decision.md` |
-| CI/entrega (documentado) | CI verde em `dev` e `main` (runs `48634953474`/`48642197392`); deploy publicado e verde (run `48642197404`, site 200); rulesets exigem `ci-required`+`sdd-gate` nos dois branches (0 approvals, não-strict) | runs de CI + `gh api rulesets` (2026-12-10) |
+| CI/entrega (documentado) | CI verde em `dev` (evento de PR da promoção #242, run `48634953474`; o run duplicado de push no mesmo SHA falhou só por cancelamento de runner macOS) e em `main` (run `48642197392`); deploy publicado e verde (run `48642197404`, site 200); rulesets exigem `ci-required`+`sdd-gate` nos dois branches (0 approvals, não-strict) | runs de CI + `gh api rulesets` (2026-12-10) |
 
 ## 2. Lacunas reais (o que falta)
 

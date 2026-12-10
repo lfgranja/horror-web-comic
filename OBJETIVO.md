@@ -1,9 +1,9 @@
 # OBJETIVO.md — horror-web-comic
 
 > **Atualizado em:** 2026-12-10 (verificação local + inspeção de `origin/dev`/`origin/main`/PRs/CI). Histórico 2026-11-12/2026-12-07 preservado abaixo.
-> **Repo/branches:** `dev` local = `origin/dev` @ `be493e7`; `origin/main` @ `43f1b43` (promoção #242 mergeada pelo SWE em 2026-12-10). Sem worktrees ativas além do checkout principal. PRs abertos: nenhum (gh, 2026-12-10). PRs #236/#239/#240/#241/#242 mergeados; #235 fechado pelo #236; #238 fechado pelo #239.
+> **Repo/branches:** `dev` local = `origin/dev` @ `be493e7`; `origin/main` @ `43f1b43` (promoção #242 mergeada pelo SWE em 2026-12-10). Abertura desta sessão sem worktrees ativas além do checkout principal (exceto a worktree/PR #243 deste sync de docs, em curso). PRs abertos: nenhum além do #243 (gh, 2026-12-10). PRs #236/#239/#240/#241/#242 mergeados; #235 fechado pelo #236; #238 fechado pelo #239.
 > **Verificado agora (local, 2026-12-10):** `npm run validate` PASS (2 manifests + catalog); `npm run test:unit` PASS (**319/319**); `npm run preflight` 16/16; `npm run build` PASS.
-> **Evidência documental/CI:** ciclos 80/20 até #20 com tríades verdes em PRs; CI verde em `dev` e `main` (run `48642197392` em `main`, run `48634953474` no evento de PR da promoção). Deploy publicado e verde (run `48642197404`, site 200). Proteções: rulesets `dev-pr-only`/`main-pr-only` com `ci-required`+`sdd-gate` (não-strict), 0 approvals, resolução de conversas, bypass de admin; proteção clássica removida.
+> **Evidência documental/CI:** ciclos 80/20 até #20 concluídos (#19/#20 com CI+ACR verdes; #21 foi drenagem/babysitter da promoção, sem PR novo; #22 em curso neste sync). CI verde em `dev`/`main` nos runs citados; deploy publicado e verde (run `48642197404`, site 200). Proteções: rulesets `dev-pr-only`/`main-pr-only` com `ci-required`+`sdd-gate` (não-strict), 0 approvals, resolução de conversas, bypass de admin; proteção clássica removida.
 
 ## Visão
 
@@ -23,11 +23,11 @@ O projeto está “pronto” quando, **simultaneamente**:
 
 ## Quanto do caminho já percorremos
 
-### Produto e base técnica (verificado localmente em 2026-12-09, salvo nota)
+### Produto e base técnica (verificado localmente em 2026-12-10, salvo nota)
 
 - Player estático vanilla (ES modules, sem backend/framework). Duas entradas: `index.html` e `alojamento.html` (shells quase idênticos), ambas usando `src/scripts/main.js`.
-- Conteúdo/manifestos: `src/data/catalog.json` (2 histórias) → `src/data/story.json` ("A Casa que Respira") e `src/data/stories/o-alojamento.json` ("O Alojamento"). `npm run validate` **PASS** (2 manifests + catalog, 2026-12-09).
-- `npm run test:unit` **PASS 315/315** (2026-12-09, local). `build`/`build:images`/`test:e2e`/`test:perf`/`lhci` **não reexecutados** nesta verificação; STATE registra ciclos recentes com essas gates verdes.
+- Conteúdo/manifestos: `src/data/catalog.json` (2 histórias) → `src/data/story.json` ("A Casa que Respira") e `src/data/stories/o-alojamento.json` ("O Alojamento"). `npm run validate` **PASS** (2 manifests + catalog, 2026-12-10).
+- `npm run test:unit` **PASS 319/319** (2026-12-10, local). `build` PASS no mesmo ciclo; `build:images`/`test:e2e`/`test:perf`/`lhci` cobertos pelo gate de CI dos PRs #239/#240/#242.
 - Runtime implementado (código + testes presentes): carregamento/validação de manifesto (fail-closed), player cinematográfico (auto-advance, navegação quadro/cena/início/fim, overlay de fim, retomada), áudio (bed + stings, mute/volume, desbloqueio por gesto, fallback silencioso), storage local `hwc.*` + sync cross-tab (BroadcastChannel + storage), temas (cinema/noir/eldritch/industrial/shadow-props), diálogo/catalogo sensorial, memória/ilusão por história, acessibilidade (teclado, reduced-motion, alvos, live region), build com budgets/injeção de primeiro frame/checagens de mídia.
 - Bugs registrados: **40** diretórios em `.specify/bugs/`, cada um com `assessment.md` + `fix.md` + `test.md`.
 
