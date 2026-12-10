@@ -1,5 +1,14 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-10 16:30-03:00 — Ciclo 80/20 #20 (sync main→dev + promoção dev→main)
+
+- **Sessão:** `20261210-horror-8020-sync-promotion` — título: `horror-web-comic - sync main->dev e promoção dev->main`. Branches: `fix/parity-decode-agents-rulesets` (PR1), depois sync `main→dev` e promoção `dev→main` (nesta ordem).
+- **Abertura [EV]:** `dev@90c1279` (inclui #239) = `origin/dev`; `main@4a87bb8`; 0 PRs abertos; site 200. Rulesets com `approvals=0` nos dois branches.
+- **Proteções [EV]:** alinhadas ao padrão live da factory (checks agregadores nos dois branches, sem push/delete/force). `strict` ligado gerava deadlock no par long-lived `dev↔main` (sync sempre outdated; destrave só via Update branch/bypass); decisão do SWE: **`strict=false` nos dois**, mantidos `ci-required`+`sdd-gate` obrigatórios e `required_approving_review_count=0`. Verificado via GET.
+- **Decisão (Bloco 5):** **CORREÇÃO/GOVERNANÇA** — (a) decode de entidades da paridade passa a decodificar `&amp;` por último (`&amp;lt;` → `&lt;`, nunca `<`; mutation do ACR #239 R2); (b) `AGENTS.md` reflete os rulesets vigentes; (c) fluxo §7: fechar o sync `main→dev` (docs do #234 ausentes em `dev`) e abrir a promoção `dev→main` do hardening (#239) com ACR/babysitter, escalando ao SWE (agente nunca mergeia `main`). Score 3 × 4 × 4 × 5 × 4 = **960**.
+- **DoD:** PR1 com CI verde no head exato + ACR PASS → merge em `dev` (approvals=0); sync `main→dev` com CI+ACR → merge em `dev`; promoção `dev→main` aberta com CI+ACR → escalação ao SWE. Sem merge em `main`, deploy manual ou force-push.
+- **Spec 001 [NV/bloqueado]:** evidência humana/dispositivo/AT e arte final seguem bloqueadas (sem fabricação); perna automatizada já verde em CI/published.
+
 ## 2026-12-10 15:30-03:00 — Ciclo 80/20 #19 (deploy Pages + hardening de portões)
 
 - **Sessão:** `20261210-horror-8020-deploy-hardening` — título: `horror-web-comic - deploy Pages + hardened gates (dist/parity/latch)`. Branch `fix/gate-hardening-dist-parity-latch`, worktree `.specify/queue/worktrees/gate-hardening`. Autorizações explícitas do SWE nesta sessão: credenciais para corrigir o ambiente `github-pages`, computer/browser use em background para a Spec 001, e os opcionais (dist no `scripts.ci`, paridade build-time, latch backward, counts de docs).

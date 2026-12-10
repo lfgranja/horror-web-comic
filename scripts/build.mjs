@@ -612,13 +612,14 @@ export function firstFramePicture(manifest) {
  * these anchors is a build failure, not a quiet return to a 2.9 s LCP.
  */
 export function assertEntryShellParity(html, expectedManifest, expectedTitle, htmlName = 'entry.html') {
+  // &amp; decoded last so `&amp;lt;` becomes `&lt;` (decoded once), never `<`.
   const decodeEntities = (value) => value
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#0*39;|&apos;/g, "'")
-    .replace(/&#x27;/gi, "'");
+    .replace(/&#x27;/gi, "'")
+    .replace(/&amp;/g, '&');
   const declared = (/<main\b[^>]*\bdata-story-manifest="([^"]+)"/i.exec(html)?.[1] ?? null)?.replace(/^\.\//, '');
   if (declared !== expectedManifest) {
     throw mediaError(`${htmlName} declares data-story-manifest="${declared}" but the catalog manifest is "${expectedManifest}"`, 'build-invalid');
