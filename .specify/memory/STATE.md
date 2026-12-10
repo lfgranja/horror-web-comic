@@ -1,5 +1,14 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-10 10:00-03:00 — Ciclo 80/20 #18 (roteamento da entrada `alojamento.html`)
+
+- **Sessão:** `20261210-horror-8020-alojamento-routing` — título: `horror-web-comic - fix story routing do alojamento`. Branch `fix/alojamento-entry-routing`, worktree `.specify/queue/worktrees/alojamento-entry-routing`.
+- **Abertura/drenagem [EV 13:59Z]:** `dev@740bdaf` = `origin/dev`; `origin/main@fcce11e` contém `dev`; 0 PRs abertos; 2 issues abertas (#53 decisão SWE, #49 opcional); sem worktrees/stashes; working tree só `AGENTS.md` desta sessão. Deploy `main` segue 404 (run 48457103441: build OK, deploy FAILURE sem steps; env `github-pages` só permite `dev`). Nenhum trabalho alheio herdado.
+- **Decisão (Bloco 5):** **CORREÇÃO** — `alojamento.html` declara `data-story-manifest="src/data/stories/o-alojamento.json"` mas o runtime hardcoda `src/data/story.json`; a segunda história do catálogo não carrega em produção. Impacto 5 × confiança 5 × fechamento 5 × esforço⁻¹ 4 × risco⁻¹ 4 = **2000**. Consumidor: leitor que clica em “O Alojamento” no catálogo. Evidência [EV]: probe Chromium em `dev` e `dist` (título/story id = main-story); o teste `sensory-memory.spec.js` visita `/alojamento.html` mas não verifica a identidade da história.
+- **DoD:** `resolveStoryUrl()` usa o manifesto declarado pela shell (`index` → `story.json`; `alojamento` → `o-alojamento.json`), com fallback seguro; `?story=tests/...` continua override só de dev/E2E e o bundle de produção continua ignorando `?story=`; testes E2E de identidade das duas entradas + unit de paridade catálogo/shell; `npm run validate`, `test:unit`, `build` e recorte E2E verdes; evidência em `.specify/validations/alojamento-entry-routing/`; PR com ACR independente e CI verde no head exato. Sem merge `main`, deploy ou force-push.
+- **Estado [EV 14:00Z]:** assessment e patch em curso na worktree; evidência `pending`.
+- **Adendo [EV]:** issue #235 aberta; patch aplicado em `src/scripts/main.js`; testes novos `tests/e2e/story-routing.spec.js` (15/15 em 5 projetos) e `tests/unit/entry-manifest.test.js` (2/2); suíte 316/317 (1 skip pré-existente), `validate` PASS, `build` PASS (17.546 B script / 4.271 B style), `zz-boot-manifest` 40/40, probe do `dist/` confirma alojamento → `O Alojamento` e index → `A Casa que Respira` com `?story=` ainda ignorado em produção. `preflight` 16/16. Evidência em `.specify/validations/alojamento-entry-routing/evidence.md`; PR/CI/ACR pendentes.
+
 ## 2026-12-09 15:42 — Ciclo 80/20 #16 (atestação spec-003 atualizada + gate manual T039 executado)
 
 - **Sessão:** `20261209-horror-8020-ciclo16-attestation-t039` — título: `horror-web-comic - ciclo 80/20 #16 (attestation refresh + T039)`. Branch `docs/attestation-t039-refresh`, worktree `.specify/queue/worktrees/attestation-refresh`.
