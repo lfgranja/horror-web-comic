@@ -1,62 +1,45 @@
 # ROADMAP.md — horror-web-comic
 
-Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado pela metodologia **ICE / 80-20 (Impacto × Confiança ÷ Esforço)**. Cada marco especifica o objetivo de negócio/leitor, o comando Speckit associado e os critérios de validação.
+Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado por ICE/80-20 (Impacto × Confiança ÷ Esforço).
 
-> **Atualizado em:** 2026-12-07 (drenagem autônoma completa; histórico 2026-11-12 preservado abaixo).
-> **Branch defaults:** `dev` (`origin/dev` @ `dc39b95`).
-> **Verificado em 2026-12-07:** CI push em `dev` **verde** nos runs 47755442361 (@`ee32e61`) e 47762436404 (@`a17058c`) — workflow `ci` com jobs `gate` (preflight→validate→unit→build:images→build→E2E matriz→perf→trailers→lighthouse), `webkit-layout-gate`, `macos-webkit-compositor` SUCCESS; workflows irmãos `SDD Gate`/`Policy Drift`/`Telemetry` SUCCESS nos seus runs do mesmo push (ex.: 47762436378). `test:unit` local 249/249 na branch lhci; roteiros locais executados por PR (ver `## Issues addressed` de cada PR mesclado).
-> **PRs mesclados 2026-12-07:** #182, #189, #183 (com correções deblocker ACR em `e51d817`), #186, #188, #190 (#187 fechado como substituído por #190). **Nenhum PR aberto para `dev`** ao fim do ciclo; pendente deliberado: `dev → main` escalado ao SWE.
-> **Bugs:** 31 completos + `perf-sc018-webkit-phantom-raf` (assess→fix→test, PR #189) = 32 diretórios com tríade completa.
+> **Atualizado em:** 2026-12-09 (verificação local + inspeção `origin/dev`/PRs/CI). Histórico 2026-11-12/2026-12-07 preservado abaixo.
+> **Branch/repo:** `dev` local = `origin/dev` @ `87be4bc` (PR #211 mergeado). PR aberto: #232 (`docs/spec001-evidence-closure`, CI verde no head 8504029; ACR pendente). Worktree ativa: `.specify/queue/worktrees/spec001-evidence`.
+> **Verificado agora (local, 2026-12-09):** `npm run validate` PASS; `npm run test:unit` PASS **315/315**. `build/build:images/e2e/perf/lhci` não reexecutados agora (STATE registra gates verdes nos ciclos recentes).
+> **Bugs:** 38 diretórios em `.specify/bugs/`, todos com `assessment.md` + `fix.md` + `test.md`.
 
-## 1. Estado atual do projeto (evidência)
+## 1. Estado atual (evidência)
 
 | Área | Estado | Evidência |
 |---|---|---|
-| Produto / runtime | vanilla, estático, sem backend | `index.html`/`alojamento.html`, `src/scripts/*` |
-| Especificações | 001 **195/228**, 002 **26/26** (R4 **rebaixado** 2026-11-12), 003 **68/68**, 004 **63/63**, 005 **56/56** (T047 fechada 2026-12-07) | `specs/*/tasks.md` |
-| CI em `dev` | **verde** (2026-12-07): runs 47755442361 e 47762436404 SUCCESS integrais. (Histórico: vermelho em nov/2026 por loops cross-tab, corrigido no PR #182.) | https://github.com/lfgranja/horror-web-comic/actions/runs/47755442361 |
-| PRs do ciclo 2026-12-07 | #182, #189, #183, #186, #188, #190 **mesclados**; #187 fechado como substituído (#190). Nenhum PR aberto para `dev` | https://github.com/lfgranja/horror-web-comic/pulls |
-| Governança MDMV (PR #183) | Gate SDD R4/R7 endurecido (+9 testes); telemetria `--strict-redaction`; 025 exceção explícita; CODEOWNERS completo; registros honestos (002) | PR #183 |
-| Matriz E2E | mobile/desktop-chromium, mobile/desktop-webkit, desktop-firefox | `playwright.config.js` |
+| Produto/runtime | Player estático vanilla (ES modules, sem backend). 2 histórias no catálogo (`A Casa que Respira`, `O Alojamento`) | `index.html`, `alojamento.html`, `src/scripts/*`, `src/data/catalog.json` |
+| Validação local (2026-12-09) | `validate` PASS; `test:unit` 315/315 PASS | execução local nesta sessão |
+| Specs (SDD) | 001 **196/228 (32 abertas)** (T070 fechada com evidência CI 2026-12-09); 002 26/26; 003 68/68; 004 63/63; 005 56/56 | `specs/*/tasks.md` |
+| R4/R7 (origin/dev) | 001 CONDITIONAL/NOT READY (única exceção baseline, expira 2027-01-30). 002/003/004/005 **APPROVED/RELEASED** (retroativos; 002/005 re-graduados em 2026-12-09) | `.specify/validations/*`, `.specify/releases/*`, `docs/governance/sdd-chain-baseline.json` |
+| Assessments | 4 completos; `artcraft-horror-comic-reform` = needs-clarification; `ci-cd-path-aware-repagination` = go (faseado) | `.specify/assessments/*/decision.md` |
+| CI/entrega (documentado) | STATE registra ciclos 80/20 com CI/gates verdes; deploy `main`/`github-pages` bloqueado por política de ambiente | `.specify/memory/STATE.md` |
 
-## 2. O que está planejado
+## 2. Lacunas reais (o que falta)
 
-### A. Engenharia de produto (Specs 001-005)
+### A. Spec 001 — único bloqueio de "pronto" no SDD (32 tarefas abertas restantes)
+Tarefas abertas são de evidência humana/dispositivo (não de feature faltando no código): usabilidade n≥10 (descoberta do controle de áudio; compreensão sem áudio), auditoria WCAG 2.2 AAA com AT real + walkthrough, matriz completa browser/orientação/dispositivo real (incl. Safari/iOS físico ou decisão SWE sobre evidência Playwright WebKit CI), gate FPS transição SC-018 em dispositivo físico de referência (CI macOS compositor verde, mas insuficiente para certificação física), registro final.
 
-| Lacuna | Observação | Dono |
-|---|---|---|
-| **Spec 001** (195/228) | 33 tarefas abertas: usabilidade n≥10, WCAG AAA manual/AT real, matriz browser/orientação/dispositivo, SC-018 com aparelho real, registros | Humano + evidência automatizada parcial |
-| **Spec 005 T047** | ~~Verificar `npm run ci` verde integralmente~~ **FEITO** — run 47755442361 SUCCESS em `dev` | Automação (CI) concluído |
-| **Spec 005 validate** | Promoção de R4 condicionada após CI verde; R7 ao final | Humano (release) |
-| **Spec 002 validate** | Promoção de R4 somente após evidência E2E verde sustentada (rebaixada 2026-11-12) | Automação (CI + review humano) |
-| **Spec 004 / a11y** | Cobertura automatizada atual (axe-core) cobre subconjunto; complementar com AT manual | Humano |
+### B. Operação/decisão
+- Promoção `dev → main` e deploy em `main`/GitHub Pages: decisão/configuração do SWE (ambiente rejeita deploy).
+- Limpeza: worktree/branch local do PR #211 já mergeado.
+- Backlog de issues/estética de masters: triagem/revisão humana (confirmar estado atual no GitHub).
 
-### B. Qualidade de entrega e CI
+### C. Não-bloqueios claros
+- 002–005: tecnicamente convergidos e re-graduados em R4/R7 (com limites declarados onde aplicável).
+- 003: atestação/T039 registradas; drift de constituição (C10) anotado como DEFER no STATE.
 
-| Lacuna | Observação | Referências |
-|---|---|---|
-| **Runner WebKit** | Fedora local bloqueado por ABI libjpeg (pré-existente); WebKit gilt através de CI (Linux WPE + macos-15) | `AGENTS.md`, `docs/delivery.md` |
-| **Lighthouse** | Verde dentro do job `gate` (etapa `ci:lighthouse` após E2E) nos runs 47755442361/47762436404 | `.lighthouserc.json` |
-| **Governança MDMV** | Camada adotada (PRs #182/#183); **enforcement** (required checks) **não configurado** (decisão/admin) — ver ESC-HWC-20261111-004 | `docs/governance/satellite-adoption-checklist.md` |
-| **policy 025** | Não adotada (exceção explícita auditável no satellite-manifest) | `docs/governance/satellite-manifest.json` |
+## 3. Próximos passos (ICE/80-20)
 
-### C. Qualidade humana e backlog
-
-| Lacuna | Observação |
-|---|---|
-| **Revisão estética de masters** | Pendente no contexto de qualidade visual (`frames-low-quality`) |
-| **Assessment `artcraft-horror-comic-reform`** | `needs-clarification`; promoção a SDD bloqueada até clarificação/decisão |
-| **48 issues abertas (#31–#78)** | Backlog a priorizar; não assumir resolução sem evidência/merge |
-
-## 3. Próximos passos priorizados (ICE / 80-20)
-
-| Prioridade | Iniciativa (outcome) | Critério mensurável | Tipo |
+| Pri | Iniciativa (outcome) | Critério mensurável | Dono |
 |---:|---|---|---|
-| 1 | ~~**Merge de #182 + CI verde em `dev`**~~ | **FEITO 2026-12-07** — runs 47755442361/47762436404 SUCCESS em `dev` | CI (concluído) |
-| 2 | ~~**Fechar Spec 005 T047**~~ | **FEITO 2026-12-07** — `[x]` com run 47755442361; ESC-HWC-20261111-001 aguarda fechamento pelo SWE | Automação (concluído) |
-| 3 | ~~**Merge de #183** (camada MDMV)~~ | **FEITO 2026-12-07** (`a66ff09`); blockers ACR corrigidos em `e51d817`, rodada 2 PASS | CI (concluído) |
-| 4 | **Fechar convergência de registros (002/005)** com o run verde | `validate.md`/`release.md` 002/005 re-graduados — evidência pronta (runs verdes + roteiro 57/57), decisão R4/R7 do SWE pendente; SC-018 não regressou em macos (sucesso em todos os runs do ciclo) | Decisão SWE |
-| 5 | **Completar evidência automatizável da spec 001** (registros/avisos/testes/auditorias automatizadas); delega o resto a humanos | Processos com evidência no próprio fluxo | Automação parcial |
-| 6 | **Triagem do backlog 48 issues** | Triagem inicial categorizada (blocantes/técnicos/humanos) com critérios | Humano + automação |
+| 1 | **Mesclar PR #232 (evidence pack) após ACR verde** | PR #232 mergeado em `dev` com triade completa | Agente/SWE |
+| 2 | **Executar/registrar evidências humanas/dispositivo da Spec 001** (usabilidade n≥10, WCAG AAA manual/AT, matriz real Safari/iOS ou decisão SWE, FPS SC-018 físico) | artefatos de evidência anexados; 32 tarefas restantes fechadas com prova; R4/R7 da 001 promovíveis | Humano (SWE/participantes) + agente prepara protocolo/scripts |
+| 3 | **Decisão/config de deploy `main`/Pages** | deploy verde no ambiente autorizado ou decisão explícita registrada | SWE |
+| 4 | **Promoção `dev → main` quando autorizado** | PR mergeado por humano; main alinhado | SWE |
+| 5 | **Higiene local** | worktrees/branches mergeados removidos; `dev` sincronizado | Dev |
 
-**Foco 80/20 (próximo):** com a drenagem concluída e `dev` verde sustentado, o desbloqueio de maior alavancagem é a **decisão do SWE sobre o PR `dev → main`** (único pendente deliberado) e, em seguida, a **re-graduação R4/R7 das specs 002/005** com a evidência já verde; as demais lacunas (usabilidade n≥10, WCAG AAA manual, dispositivos reais, deploy em `main`) permanecem dependentes de humanos/decisão.
+**Foco 80/20:** o código/runtime e as specs 002–005 estão fechados; o que separa o projeto de "completo" é quase todo **evidência humana/dispositivo da Spec 001** + decisão de deploy/promoção pelo SWE.

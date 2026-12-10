@@ -5,36 +5,37 @@
 - **Plan:** `specs/002-theme-switcher/plan.md`
 - **Tasks:** `specs/002-theme-switcher/tasks.md`
 - **Gate:** R4
-- **Tipo:** retroativo — evidência reconstruída a partir do estado verificado do repositório
-- **Data:** 2026-11-12
-- **Resultado:** **CONDITIONAL / NOT APPROVED** (retroativo suspenso — não promover a “aprovado”)
+- **Tipo:** retroativo — re-graduação com evidência atual (substitui a avaliação de 2026-11-12)
+- **Data:** 2026-12-09
+- **Resultado:** **APPROVED** (retroativo, com limites declarados; re-graduação decidida pelo SWE no ciclo 9 de `.specify/memory/STATE.md` e mergeada no PR #211, sem review explícito registrado — ver `.specify/validations/r4r7-regrade-002-005/evidence.md`)
 
 ## Pré-requisitos
 
 - `spec.md`, `plan.md`, `tasks.md`, `checklists/` presentes.
-- Tasks: **0 abertas / 26 concluídas** (26 total). Implementação integrada ao histórico do produto (ver specs/commits em `dev`).
+- Tasks: **26 concluídas** (marcadores `[x]`; contagem verificada em 2026-12-09). Implementação integrada ao histórico do produto (ver specs/commits em `dev`).
 
 ## Evidência
 
 | Fonte | Evidência | Status/limite |
 |---|---|---|
-| `specs/002-theme-switcher/tasks.md` | 26/26 tarefas concluídas (TDD→implementação→verificação conforme plano de fases) | Suporte, não prova |
+| `specs/002-theme-switcher/tasks.md` | 26 tarefas concluídas (TDD→implementação→verificação conforme plano de fases) | Suporte, não prova |
 | Implementação em código (presente no repo) | Seletor/temas/tokens/persistência/sync implementados em `src/` | PASS (inspeção estrutural + histórico) |
-| `npm run -s validate` / `npm run -s test:unit` | PASS local em 2026-11-11/12 | Regressão global; **não é evidência por feature** |
-| CI `dev` #42825569449 | E2E com `theme-persistence.spec.js` e `theme-switcher.spec.js` (incluindo sync BroadcastChannel) falhando na matriz | **FAIL** |
-| CI `dev` #43020030961 | Mesmos specs falhando em todos os motores; causa raiz identificada no loop cross-tab de escrita (`storage.js`/`main.js`) — corrigida em `fix/spec005-cross-tab-sync-loop` (PR #182), **evidência E2E verde pendente** | **FAIL → corrigida, pendente verificação** |
+| Correção do loop cross-tab (causa dos runs vermelhos de nov/2026) | PR #182 mergeado em `dev` (`ee32e61`); endurecimento posterior nos ciclos 80/20 #2–#4 (PRs #193/#196/#201, storage cross-tab) integrado e presente em `main` | PASS (histórico git) |
+| CI `dev`/`main` (matriz completa, dez/2026) | Run 48213622251 (head do PR #209): as 5 legs `e2e` — incluindo `theme-persistence`, `theme-switcher`, `sync`, `persistence-flow` — SUCCESS; run 48215041942 (push `dev@bd65433`): idem SUCCESS; `gate`/`webkit-layout-gate` SUCCESS nos dois runs `ci` (o workflow `sdd-gate` roda separado e estava verde nos mesmos SHAs — runs 48213622198/48215041664) | PASS (evidência remota observada) |
+| Regressão local atual | `npm run test:unit` 263 pass + 1 skip (2026-12-08, worktree do ciclo 8); `sdd-gate` PASS | PASS |
+
+O bloqueio registrado em 2026-11-12 (runs #42825569449/#43020030961 com E2E de tema vermelho) foi sanado pela correção do loop cross-tab e pela evidência verde sustentada da matriz desde então; as suítes de tema/sync rodam dentro das legs `e2e` verdes citadas.
 
 ## Limitações `[NV]` / honestidade
 
-- **E2E por feature estava vermelho** nos últimos dois runs de `dev`; aprovação retroativa não pode se sustentar sem evidência E2E verde pós-correção.
-- **[NV] Re-execução isolada** de E2E/perf/Lighthouse focada na 002 não existe nesta adoção.
-- Conformidade fina WCAG/CLS/fluxos específicos deve ser lida em conjunto com spec/checklists e suites existentes; não se reivindica nova sessão manual/AT nesta validação.
+- **[NV] Re-execução isolada** de E2E/perf/Lighthouse focada exclusivamente na 002 não foi executada nesta re-graduação; a evidência E2E é a matriz completa verde (que inclui as suítes da feature), não uma sessão dedicada.
+- Conformidade fina WCAG/CLS/fluxos específicos deve ser lida em conjunto com spec/checklists e suites existentes; não se reivindica nova sessão manual/AT nesta validação (a perna manual permanece no escopo da spec 001).
 
 ## Veredito
 
-**CONDITIONAL / NOT APPROVED** (limites `[NV]` e lacuna de evidência E2E). Promoção a aprovado depende de run de CI com `gate` verde (incluindo `theme-persistence`, `theme-switcher`, `sync` e `persistence-flow`) no branch `dev`.
+**APPROVED** (retroativo) para fins de cadeia R4: tarefas concluídas + implementação presente + causa do vermelho histórico corrigida e mergeada + matriz E2E verde sustentada em `dev`/`main` (runs citados).
 
 ## Próximo passo
 
-- Aguardar CI do PR #182; com `gate` verde em `dev`, reavaliar e atualizar este veredito (e o baseline em `docs/governance/sdd-chain-baseline.json`).
-- R7 `.specify/releases/002-theme-switcher/release.md`: status **NOT READY** até R4 sustentado.
+- R7 `.specify/releases/002-theme-switcher/release.md`: **RELEASED** (retroativo) consistente com esta validação.
+- Baseline `docs/governance/sdd-chain-baseline.json`: exceção da 002 removida nesta re-graduação.
