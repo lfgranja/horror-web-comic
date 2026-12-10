@@ -37,7 +37,7 @@ O preflight também exige que:
   `node_modules/<nome>`;
 - `package.json` declare `engines.node` compatível com o piso de Node do preflight;
 - `scripts.preflight` rode `node scripts/preflight.mjs` e `scripts.ci` encadeie
-  `preflight`, `validate`, `test:unit`, `build:images`, `build`, `test:e2e` e
+  `preflight`, `validate`, `test:unit`, `build:images`, `build`, `test:dist`, `test:e2e` e
   `test:perf` apenas com `&&`, sem `|| true`, `exit 0`, `--pass-with-no-tests`
   nem `&` final, para que nenhum portão de navegador ou de referência fique
   oculto.
@@ -107,7 +107,7 @@ npm run ci:lighthouse
 ```
 
 `npm run ci` executa, em ordem e com falha imediata: `preflight`, `validate`,
-`test:unit`, `build:images`, `build`, `test:e2e` e `test:perf`. A suíte de
+`test:unit`, `build:images`, `build`, `test:dist`, `test:e2e` e `test:perf`. A suíte de
 navegador e o gate de referência (origem externa) permanecem obrigatórios; se um
 executável de Playwright faltar, o preflight interrompe a cadeia em vez de
 reportar sucesso parcial. `npm run ci:lighthouse` roda `lhci autorun` contra
