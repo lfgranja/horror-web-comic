@@ -1,5 +1,14 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-10 19:25-03:00 — Ciclo 80/20 #23 (bug: site preso em "Carregando quadro")
+
+- **Sessão:** `20261210-horror-8020-stuck-loading` — título: `horror-web-comic - fix site preso no carregamento`. Branch `fix/sensory-dialog-unhide`, worktree `.specify/queue/worktrees/sensory-dialog-unhide`.
+- **Abertura/drenagem [EV 22:20Z]:** `dev@50b93df` = `origin/dev` limpo; `main@026cf21`; 0 PRs abertos; site 200 (mas travado para visitante real — ver abaixo).
+- **Bug [EV]:** relato "site abriu e ficou apenas Carregando Quadro". Reprodução headless ao vivo (`webdriver=false`, sem modo salvo): `#sensory-dialog` nunca aparece (`hidden`), `#player` inert para sempre, placeholder eterno; com bypass automatizado, quadros avançam. Causa: gate de primeira visita em `main.js` aguardava clique sem remover `hidden` do diálogo (`[hidden]{display:none!important}`); suíte E2E nunca exercitou o caminho (sempre `webdriver=true`; teste só assertava *attached*).
+- **Decisão (Bloco 5):** **CORREÇÃO** — desocultar + focar o diálogo no branch do gate; regressão E2E de primeira visita real nos 5 projetos. Impacto 5 × confiança 5 × fechamento 4 × esforço⁻¹ 4 × risco⁻¹ 4 = **1600**. Consumidor: todo visitante de primeira visita ao site publicado. Issue #245.
+- **DoD:** diálogo visível na primeira visita; escolha persiste e o player boot; suítes vizinhas verdes; `test:unit` sem falhas; PR com ACR+CI → merge em `dev`; promoção `dev→main` escalada ao SWE (site só conserta após promoção+deploy dele). Sem tocar mídia/storage.
+- **Estado [EV]:** fix aplicado; consent 5 projetos verde, fatia Chromium 18/18, unit 318/319 (1 skip pré-existente de `dist/` ausente na worktree). PR/CI/ACR pendentes.
+
 ## 2026-12-10 17:55-03:00 — Ciclo 80/20 #22 (sync de docs de status/proteções)
 
 - **Sessão:** `20261210-horror-8020-docs-status` — título: `horror-web-comic - docs status sync (proteções/deploy)`. Branch `docs/status-sync-protections`, worktree `.specify/queue/worktrees/docs-status-sync`.
