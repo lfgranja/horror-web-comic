@@ -95,6 +95,8 @@ async function boot() {
     if (!storedModePre && !reducedMotionPre && sensoryDialogPre && !isAutomatedPre && !globalThis.__CINEMATIC_TEST__ && !globalThis.__playwright_test__ && !(typeof process !== 'undefined' && process.env?.PLAYWRIGHT_TEST)) {
       const playerElPre = document.querySelector('#player');
       if (playerElPre) playerElPre.inert = true;
+      sensoryDialogPre.hidden = false;
+      document.querySelector('#sensory-mode-fx')?.focus();
       await new Promise((resolve) => {
         document.querySelector('#sensory-mode-fx')?.addEventListener('click', async () => {
           try { globalThis.localStorage?.setItem('hwc.sensoryMode', 'immersive-fx'); } catch {}
