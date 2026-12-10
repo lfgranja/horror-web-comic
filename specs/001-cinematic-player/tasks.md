@@ -212,7 +212,7 @@ mid-track).
 - [X] T067 [P] Audit the `story-manifest.schema.json` + referential-integrity validator against the real narrative content — FR-025, SC-016
 - [X] T068 Execute the full quickstart VS-1..VS-10 validation and record results in `specs/001-cinematic-player/quickstart.md` notes — SC-022
 - [X] T069 [P] WCAG 2.2 AAA audit (contrast, target size, focus, status messages, language) and fix findings — FR-008, SC-004, SC-017, SC-013
-- [X] T070 Run the full Playwright suite on the declared browser/viewport matrix and fix failures — FR-027, SC-022 (completed 2026-12-09: [EV] CI `ci` run 48431283143, dev push head 87be4bcb8fb65e08c2357429987f110aad33b1f8, 2026-12-09T23:31:31Z, SUCCESS; all 5 e2e projects green: mobile-chromium, desktop-chromium, desktop-firefox, mobile-webkit, desktop-webkit + webkit-layout-gate + macos-webkit-compositor + ci-required. No failures to fix on this head.)
+- [X] T070 Run the full Playwright suite on the declared browser/viewport matrix and fix failures — FR-027, SC-022 (completed 2026-12-09: [EV] CI `ci` run 48431283143, dev push base head 87be4bcb8fb65e08c2357429987f110aad33b1f8, 2026-12-09T23:31:31Z, SUCCESS; all 5 e2e projects green: mobile-chromium, desktop-chromium, desktop-firefox, mobile-webkit, desktop-webkit + webkit-layout-gate + macos-webkit-compositor + ci-required. Evidence applies to base head 87be4bcb; this docs PR adds only documentation. No failures to fix on this head.)
 
 ---
 

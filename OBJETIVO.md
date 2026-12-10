@@ -36,20 +36,20 @@ O projeto está “pronto” quando, **simultaneamente**:
 - **Constituição:** `.specify/memory/constitution.md` v2.1.0.
 - **Assessments:** 4 (`artcraft` needs-clarification; `ci-cd-path-aware-repagination` go/faseado; `theme-switcher` go; `wcag-aaa-audit-pipeline` go). Cadeia intake→decision completa.
 - **Specs:**
-  - `001-cinematic-player`: 195/228 tarefas concluídas, **33 abertas**; checklists 5/5 sem itens abertos; R4 **CONDITIONAL/NOT APPROVED**; R7 **NOT READY** (baseline: única exceção ativa, expira 2027-01-30).
+  - `001-cinematic-player`: 196/228 tarefas concluídas, **32 abertas** (T070 fechada com evidência CI 2026-12-09; restantes bloqueadas por evidência humana/dispositivo/AT); checklists 5/5 sem itens abertos; R4 **CONDITIONAL/NOT APPROVED**; R7 **NOT READY** (baseline: única exceção ativa, expira 2027-01-30).
   - `002-theme-switcher`: 26/26; R4 **APPROVED** (retroativo, 2026-12-09); R7 **RELEASED** (retroativo).
   - `003-artcraft-local-authoring`: 69/69; R4 **APPROVED**; R7 **RELEASED** (retroativo) + atestação/T039 registradas.
   - `004-wcag-aaa-audit-pipeline`: 63/63; R4 **APPROVED**; R7 **RELEASED** (retroativo, escopo automatizado).
   - `005-korean-horror-mechanics`: 56/56; R4 **APPROVED** (re-graduação 2026-12-09); R7 **RELEASED** (retroativo, ressalvas declaradas).
-- **Governança:** `.specify/validations/` (26 entradas) e `.specify/releases/` presentes; `docs/governance/sdd-chain-baseline.json` só mantém exceção da 001.
+- **Governança:** `.specify/validations/` (26 entradas) e `.specify/releases/` presentes; `docs/governance/sdd-chain-baseline.json` só mantém exceção da 001 (32 tarefas abertas).
 
 ## O que ainda falta
 
 ### Automatizável / engenharia (estado atual)
 
-1. **Spec 001 — fechar as 33 tarefas abertas** (todas de evidência/execução): probe/usabilidade de descoberta de áudio (n≥10), estudo de compreensão sem áudio (n≥10), matriz completa browser/orientação/dispositivo (Chrome/Firefox/WebKit/Safari desktop/mobile, 320–2560, touch/teclado) com registro, gate FPS de transição no perfil SC-001/SC-018 em contexto certificável, auditoria WCAG 2.2 AAA com AT real + walkthrough final. Código existe; falta evidência formal.
+1. **Spec 001 — fechar as 32 tarefas abertas restantes** (de 33; T070 fechada com evidência CI 2026-12-09): probe/usabilidade de descoberta de áudio (n≥10), estudo de compreensão sem áudio (n≥10), matriz completa browser/orientação/dispositivo real (incl. Safari/iOS físico ou decisão SWE sobre WebKit Playwright), gate FPS SC-018 em dispositivo físico de referência, auditoria WCAG 2.2 AAA com AT real + walkthrough final. Código existe; falta evidência formal humana/dispositivo.
 2. **Promoção `dev → main` / deploy em `main`**: dependem de decisão/configuração do SWE (deploy em `main`/`github-pages` bloqueado por política de ambiente, conforme STATE). Agente não mescla `main` nem cria workflow/deploy por conta própria.
-3. **Higiene de branches/worktree**: remover/arquivar worktree local `.specify/queue/worktrees/r4r7-regrade` e branch `fix/r4r7-regrade-002-005` (PR #211 já mergeado) quando conveniente.
+3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Worktree `r4r7-regrade` removida em 2026-12-09; PR #232 aberto para evidence pack.)
 4. **Atualizar OBJETIVO/ROADMAP quando o estado mudar** (este update corrige a defasagem de dez/2026).
 
 ### Dependente de humanos (não automatizável)
