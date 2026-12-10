@@ -13,8 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const productionStory = JSON.parse(fs.readFileSync(path.join(repoRoot, 'src/data/story.json'), 'utf8'));
+const alojamentoStory = JSON.parse(fs.readFileSync(path.join(repoRoot, 'src/data/stories/o-alojamento.json'), 'utf8'));
 const fixtureStory = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/fixtures/story.json'), 'utf8'));
 const PRODUCTION_FRAME_ALT = productionStory.scenes[0].frames[0].alt;
+const ALOJAMENTO_FRAME_ALT = alojamentoStory.scenes[0].frames[0].alt;
 const FIXTURE_FRAME_ALT = fixtureStory.scenes[0].frames[0].alt;
 if (PRODUCTION_FRAME_ALT === FIXTURE_FRAME_ALT) {
   throw new Error('zz-boot precondition broken: production and fixture first-frame alt text must differ');
@@ -129,6 +131,18 @@ test.describe('production build ignores the selector', () => {
       }
     });
   }
+
+  test('dist alojamento entry boots its declared story', async ({ page }) => {
+    const manifests = await manifestRequestPaths(page);
+    await page.goto(`${distUrl}/alojamento.html`);
+    await expect(page.locator('#player')).toBeVisible();
+    await expect(page.locator('#player')).toHaveAttribute('data-frame-id', /.+/);
+    await expect(page.locator('#story-title')).toHaveText(alojamentoStory.title);
+    await expect(page.locator('#frame-image')).toHaveAttribute('alt', ALOJAMENTO_FRAME_ALT);
+    await expect(page.locator('#error-screen')).toBeHidden();
+    expect(manifests).toContain('/src/data/stories/o-alojamento.json');
+    expect(manifests, 'alojamento must not fall back to the main manifest').not.toContain('/src/data/story.json');
+  });
 });
 
 for (const story of ['../package.json', '/src/data/story.json', '//evil.test/x.json', 'https://example.com/x.json']) {

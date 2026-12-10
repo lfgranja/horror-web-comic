@@ -18,7 +18,7 @@ npm run preflight && npm run validate && npm run test:unit && npm run build:imag
 npm run ci:lighthouse    # separate: lhci against dist/ (run npm run build first; needs Chrome/CHROME_PATH)
 ```
 
-CI (`.github/workflows/ci.yml`, pushes to `dev`/`main` + all PRs) splits the same checks: `gate` (preflight, unit, build:images, build, perf, trailers, Lighthouse), `e2e` matrix (one Playwright project/job), plus `webkit-layout-gate` and `macos-webkit-compositor`; `ci-required` aggregates them. On `dev`, the `dev-pr-only` ruleset requires `ci-required` + `sdd-gate` and one approving review; agents do not self-approve. `.github/workflows/deploy-pages.yml` publishes `dist/` to GitHub Pages only on push to `main`; merging to `dev` never deploys.
+CI (`.github/workflows/ci.yml`, pushes to `dev`/`main` + all PRs) splits the same checks: `gate` (preflight, unit, build:images, build, dist entry routing, perf, trailers, Lighthouse), `e2e` matrix (one Playwright project/job), plus `webkit-layout-gate` and `macos-webkit-compositor`; `ci-required` aggregates them. On `dev`, the `dev-pr-only` ruleset requires `ci-required` + `sdd-gate` and one approving review; agents do not self-approve. `.github/workflows/deploy-pages.yml` publishes `dist/` to GitHub Pages only on push to `main`; merging to `dev` never deploys.
 
 Focused verification:
 

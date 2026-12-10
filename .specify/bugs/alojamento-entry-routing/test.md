@@ -10,19 +10,21 @@
 
 The original symptom no longer reproduces. `/alojamento.html` now boots
 `o-alojamento` and renders `O Alojamento`; `/index.html` remains `main-story`.
-The dev-only fixture override still works, and the built `dist/` bundle still
-ignores `?story=`. The full local regression suite and the five-project routing
-slice pass.
+The dev-only fixture override still works, the built `dist/` bundle boots the
+declared story and still ignores `?story=`, and the static heading is correct
+before JavaScript. The full unit suite and the five-project routing slice pass;
+the full `npm run ci`/Lighthouse matrix is the remote gate and remains pending.
 
 ## Checks Performed
 
 | Check | Command / Action | Result | Notes |
 |---|---|---|---|
 | Reproduction (post-fix) | Chromium headless at `/alojamento.html` | **pass** | `story.id=o-alojamento`, title/heading `O Alojamento` |
-| New / updated tests | `node --test tests/unit/entry-manifest.test.js` | **pass 2/2** | catalog/shell parity and uniqueness |
-| New E2E | `npx playwright test tests/e2e/story-routing.spec.js` | **pass 15/15** | 3 tests × 5 projects |
-| Regression suite | `npm run test:unit` | **pass 316/317, 0 fail, 1 skipped** | prior suite 315; no new skip |
-| Production isolation | `npx playwright test tests/zz-boot-manifest.spec.js` | **pass 40/40** | dist ignores `?story=`; dev override works |
+| New / updated unit | `node --test tests/unit/entry-manifest.test.js` | **pass 2/2** | manifest + static title/heading parity; unique entries |
+| New E2E | `npx playwright test tests/e2e/story-routing.spec.js` | **pass 20/20** | 4 tests × 5 projects |
+| Existing latch test | `npx playwright test tests/e2e/sensory-memory.spec.js --project=desktop-chromium` | **pass 3/3** | now asserts `story.id=o-alojamento` |
+| Production dist entry | `npx playwright test tests/zz-boot-manifest.spec.js --project=desktop-chromium` | **pass 9/9** | includes `dist/alojamento.html` identity + production `?story=` isolation |
+| Regression suite | `npm run test:unit` | **pass 317/317, 0 fail, 0 skipped** | prior suite 315; no new skip |
 | Build | `npm run build` | **pass** | budgets within limits; dist generated |
 | Built dist probe | Chromium against `dist/` | **pass** | index main; alojamento `O Alojamento`; index override main |
 | Toolchain | `npm run preflight` | **pass 16/16** | all browsers launch headless |
@@ -38,20 +40,23 @@ dist index override: title="A Casa que Respira" heading="A Casa que Respira" fra
 
 ```text
 # tests 317
-# pass 316
+# pass 317
 # fail 0
-# skipped 1
+# skipped 0
 ```
 
 ## Residual Risks
 
-- Remote PR CI (`ci-required`, `sdd-gate`, full five-project E2E) and ACR are
-  still pending; this report is local evidence until the PR is green.
+- Remote PR CI (`ci-required`, `sdd-gate`, the new dist-entry step, and the full
+  five-project E2E matrix), Lighthouse, and ACR are still pending; this report is
+  local evidence until the PR is green.
 - The production deploy remains blocked by the pre-existing `github-pages`
-  environment policy; the static `dist/` probe is the production artifact check.
-- The 1 skipped unit test is pre-existing and unchanged.
+  environment policy; the static `dist/` probe and the new CI dist step are the
+  production artifact checks.
+- The existing sensory-memory latch test now asserts the correct story, but its
+  backward `memoryIllusion` path remains an advisory test-quality follow-up.
 - No screenshot is attached: this change has no visual surface; identity is
-  asserted through title, heading, and story id.
+  asserted through title, heading, story id, and manifest requests.
 
 ## Recommendation
 

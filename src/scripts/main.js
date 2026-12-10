@@ -4,7 +4,6 @@ import { detectCapabilities } from './capabilities.js';
 import { AccessibilityController } from './a11y.js';
 import { AudioManager } from './audio.js';
 import { CinematicPlayer } from './player.js';
-import { isSafeLocalReference } from './safe-reference.js';
 
 const PRODUCTION_MANIFEST = 'src/data/story.json';
 
@@ -30,7 +29,7 @@ function isProductionBundle() {
 
 function declaredStoryUrl() {
   const declared = document.querySelector('main[data-story-manifest]')?.getAttribute('data-story-manifest');
-  return isSafeLocalReference(declared) ? declared : PRODUCTION_MANIFEST;
+  return declared ?? PRODUCTION_MANIFEST;
 }
 
 function resolveStoryUrl() {

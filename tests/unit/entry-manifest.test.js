@@ -6,10 +6,24 @@ import path from 'node:path';
 const root = process.cwd();
 const catalog = JSON.parse(readFileSync(path.join(root, 'src/data/catalog.json'), 'utf8'));
 
+function entryHtmlSource(entryHtml) {
+  return readFileSync(path.join(root, entryHtml), 'utf8');
+}
+
 function declaredManifest(entryHtml) {
-  const html = readFileSync(path.join(root, entryHtml), 'utf8');
+  const html = entryHtmlSource(entryHtml);
   const match = /<main\b[^>]*\bdata-story-manifest="([^"]+)"/.exec(html);
   return match?.[1] ?? null;
+}
+
+function staticStoryTitle(entryHtml) {
+  const html = entryHtmlSource(entryHtml);
+  const heading = /<h1\b[^>]*\bid="story-title"[^>]*>([^<]+)<\/h1>/.exec(html);
+  const title = /<title>([^<]+)<\/title>/.exec(html);
+  return {
+    heading: heading?.[1]?.trim() ?? null,
+    title: title?.[1]?.trim() ?? null
+  };
 }
 
 test('every catalog entry declares its manifest in the entry shell', () => {
@@ -19,6 +33,11 @@ test('every catalog entry declares its manifest in the entry shell', () => {
       declaredManifest(story.entryHtml),
       story.manifest,
       `${story.entryHtml} must declare data-story-manifest="${story.manifest}"`
+    );
+    assert.deepEqual(
+      staticStoryTitle(story.entryHtml),
+      { heading: story.title, title: story.title },
+      `${story.entryHtml} must ship the catalog title before JavaScript boots`
     );
   }
 });

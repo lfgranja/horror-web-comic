@@ -46,3 +46,10 @@ test('dev story override still wins over the declared manifest', async ({ page }
   expect(identity.storyId).toBe('test-story');
   expect(identity.storyTitle).toBe('A Casa que Respira');
 });
+
+test('an unsafe declared manifest fails closed', async ({ page }) => {
+  await page.goto('/tests/fixtures/unsafe-entry.html');
+  await expect(page.locator('#error-screen')).toBeVisible();
+  await expect(page.locator('#player')).toBeHidden();
+  await expect(page.locator('#error-screen')).toContainText(/conteúdo|narrativa/i);
+});

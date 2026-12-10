@@ -23,7 +23,7 @@ catalog/shell consistency. No media, storage schema, audio, or visual changes.
 | 6 | `npm run build` | build completes within budgets; `dist/alojamento.html` and `dist/index.html` generated | yes |
 | 7 | Serve `dist/` on a local port and load `/alojamento.html` | `document.title` and `#story-title` = `O Alojamento`; story boots | yes |
 | 8 | Load `dist/index.html` and `dist/index.html?story=src/data/stories/o-alojamento.json` | both boot the main story; production still ignores `?story=` | yes |
-| 9 | CI on PR head | `ci-required` + `sdd-gate` green at exact head; all 5 E2E matrix jobs green | yes |
+| 9 | CI on PR head | `gate` (including the new dist entry step), `ci-required`, `sdd-gate`, and all 5 E2E matrix jobs green at the exact head | yes |
 
 ## Rollback
 
