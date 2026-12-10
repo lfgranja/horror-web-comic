@@ -49,7 +49,7 @@ O projeto está “pronto” quando, **simultaneamente**:
 
 1. **Spec 001 — fechar as 32 tarefas abertas restantes** (de 33; T070 fechada com evidência CI 2026-12-09): probe/usabilidade de descoberta de áudio (n≥10), estudo de compreensão sem áudio (n≥10), matriz completa browser/orientação/dispositivo real (incl. Safari/iOS físico ou decisão SWE sobre WebKit Playwright), gate FPS SC-018 em dispositivo físico de referência, auditoria WCAG 2.2 AAA com AT real + walkthrough final. Código existe; falta evidência formal humana/dispositivo.
 2. **Promoção `dev → main` / deploy em `main`**: **concluídos** — PR #242 mergeado pelo SWE em `main@43f1b43` (2026-12-10); deploy verde (run `48642197404`), site 200. Fluxo vigente: sync `main→dev` antes de promoções quando houver divergência de conteúdo; agente não mergeia `main` nem deploya.
-3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Em 2026-12-10: nenhuma worktree ativa além do checkout principal; branches dos PRs #236/#239/#240 removidas após merge.)
+3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Em 2026-12-10: nenhuma worktree ativa além do checkout principal, exceto a worktree/PR #243 deste sync, em curso; branches dos PRs #236/#239/#240 removidas após merge.)
 4. **Atualizar OBJETIVO/ROADMAP quando o estado mudar** (este update corrige a defasagem de dez/2026).
 
 ### Dependente de humanos (não automatizável)
