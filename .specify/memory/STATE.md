@@ -1,5 +1,12 @@
 # STATE.md — horror-web-comic
 
+## 2026-12-10 17:55-03:00 — Ciclo 80/20 #22 (sync de docs de status/proteções)
+
+- **Sessão:** `20261210-horror-8020-docs-status` — título: `horror-web-comic - docs status sync (proteções/deploy)`. Branch `docs/status-sync-protections`, worktree `.specify/queue/worktrees/docs-status-sync`.
+- **Abertura [EV 20:53Z]:** `dev@be493e7` = `origin/dev` limpo; `main@43f1b43`; 0 PRs abertos; site 200; rulesets `approvals=0`, `strict=false`, checks `ci-required`+`sdd-gate` nos dois branches; proteção clássica ausente (404). Drenagem completa (promoção #242 já mergeada pelo SWE).
+- **Decisão (Bloco 5):** **GOVERNANÇA (docs)** — corrigir registros defasados que contradizem o estado verificado: bullet de proteções do satellite checklist (2026-11-11: sem checks, fantasma `head-must-be-dev`, 1 approval no `main`) e headers de `OBJETIVO.md`/`ROADMAP.md` (PR #232 aberto, deploy bloqueado, 315 testes, 38 bugs). Score 3 × 5 × 3 × 5 × 5 = **1125**. Consumidor: próximas sessões/SWE que leem esses docs como fonte de status.
+- **DoD:** checklist carimbado `[x]` com o estado atual da API; headers com SHAs/runs reais (dev `be493e7`, main `43f1b43`, unit 319/319, deploy verde, site 200, 40 bugs); `sdd-gate` verde; PR com ACR + CI verdes → merge em `dev`; promoção subsequente escalada ao SWE. Sem tocar código/specs/histórico datado.
+
 ## 2026-12-10 16:30-03:00 — Ciclo 80/20 #20 (sync main→dev + promoção dev→main)
 
 - **Sessão:** `20261210-horror-8020-sync-promotion` — título: `horror-web-comic - sync main->dev e promoção dev->main`. Branches: `fix/parity-decode-agents-rulesets` (PR1), depois sync `main→dev` e promoção `dev→main` (nesta ordem).

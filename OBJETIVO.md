@@ -1,9 +1,9 @@
 # OBJETIVO.md — horror-web-comic
 
-> **Atualizado em:** 2026-12-09 (verificação local + inspeção de `origin/dev`/PRs). Histórico 2026-11-12/2026-12-07 preservado abaixo.
-> **Repo/branches:** local `dev` @ `b5af745` (behind `origin/dev` by 5); `origin/dev` tip `87be4bc` (2026-12-09, merge PR #211). Worktrees: checkout principal (`dev`) + `.specify/queue/worktrees/r4r7-regrade` em `fix/r4r7-regrade-002-005` @ `021bbeb` (PR #211 já **MERGED**). Working tree local: apenas `AGENTS.md` modificado (esta sessão); sem outros arquivos sujos rastreados. PRs abertos: nenhum (gh, 2026-12-09).
-> **Verificado agora (local, 2026-12-09):** `npm run validate` PASS (2 manifests + catalog); `npm run test:unit` PASS (**315/315**). Não executei `build/build:images/e2e/perf/lhci` nesta verificação.
-> **Evidência documental/CI (STATE, não reexecutada agora):** ciclos 80/20 até #16 registram gates verdes locais/CI em PRs recentes (incl. build/lhci/perf/trailers citados no STATE). `OBJETIVO/ROADMAP` anteriores citavam CI verde em dev nos runs 47755442361/47762436404 (2026-12-07). Deploy em `main`/`github-pages` segue bloqueado por política de ambiente (STATE).
+> **Atualizado em:** 2026-12-10 (verificação local + inspeção de `origin/dev`/`origin/main`/PRs/CI). Histórico 2026-11-12/2026-12-07 preservado abaixo.
+> **Repo/branches:** `dev` local = `origin/dev` @ `be493e7`; `origin/main` @ `43f1b43` (promoção #242 mergeada pelo SWE em 2026-12-10). Sem worktrees ativas além do checkout principal. PRs abertos: nenhum (gh, 2026-12-10). PRs #236/#239/#240/#241/#242 mergeados; #235 fechado pelo #236; #238 fechado pelo #239.
+> **Verificado agora (local, 2026-12-10):** `npm run validate` PASS (2 manifests + catalog); `npm run test:unit` PASS (**319/319**); `npm run preflight` 16/16; `npm run build` PASS.
+> **Evidência documental/CI:** ciclos 80/20 até #20 com tríades verdes em PRs; CI verde em `dev` e `main` (run `48642197392` em `main`, run `48634953474` no evento de PR da promoção). Deploy publicado e verde (run `48642197404`, site 200). Proteções: rulesets `dev-pr-only`/`main-pr-only` com `ci-required`+`sdd-gate` (não-strict), 0 approvals, resolução de conversas, bypass de admin; proteção clássica removida.
 
 ## Visão
 
@@ -29,7 +29,7 @@ O projeto está “pronto” quando, **simultaneamente**:
 - Conteúdo/manifestos: `src/data/catalog.json` (2 histórias) → `src/data/story.json` ("A Casa que Respira") e `src/data/stories/o-alojamento.json` ("O Alojamento"). `npm run validate` **PASS** (2 manifests + catalog, 2026-12-09).
 - `npm run test:unit` **PASS 315/315** (2026-12-09, local). `build`/`build:images`/`test:e2e`/`test:perf`/`lhci` **não reexecutados** nesta verificação; STATE registra ciclos recentes com essas gates verdes.
 - Runtime implementado (código + testes presentes): carregamento/validação de manifesto (fail-closed), player cinematográfico (auto-advance, navegação quadro/cena/início/fim, overlay de fim, retomada), áudio (bed + stings, mute/volume, desbloqueio por gesto, fallback silencioso), storage local `hwc.*` + sync cross-tab (BroadcastChannel + storage), temas (cinema/noir/eldritch/industrial/shadow-props), diálogo/catalogo sensorial, memória/ilusão por história, acessibilidade (teclado, reduced-motion, alvos, live region), build com budgets/injeção de primeiro frame/checagens de mídia.
-- Bugs registrados: **38** diretórios em `.specify/bugs/`, cada um com `assessment.md` + `fix.md` + `test.md`.
+- Bugs registrados: **40** diretórios em `.specify/bugs/`, cada um com `assessment.md` + `fix.md` + `test.md`.
 
 ### Fluxo Speckit (estado em `origin/dev` 87be4bc, 2026-12-09)
 
@@ -48,8 +48,8 @@ O projeto está “pronto” quando, **simultaneamente**:
 ### Automatizável / engenharia (estado atual)
 
 1. **Spec 001 — fechar as 32 tarefas abertas restantes** (de 33; T070 fechada com evidência CI 2026-12-09): probe/usabilidade de descoberta de áudio (n≥10), estudo de compreensão sem áudio (n≥10), matriz completa browser/orientação/dispositivo real (incl. Safari/iOS físico ou decisão SWE sobre WebKit Playwright), gate FPS SC-018 em dispositivo físico de referência, auditoria WCAG 2.2 AAA com AT real + walkthrough final. Código existe; falta evidência formal humana/dispositivo.
-2. **Promoção `dev → main` / deploy em `main`**: dependem de decisão/configuração do SWE (deploy em `main`/`github-pages` bloqueado por política de ambiente, conforme STATE). Agente não mescla `main` nem cria workflow/deploy por conta própria.
-3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Worktree `r4r7-regrade` removida em 2026-12-09; PR #232 aberto para evidence pack.)
+2. **Promoção `dev → main` / deploy em `main`**: **concluídos** — PR #242 mergeado pelo SWE em `main@43f1b43` (2026-12-10); deploy verde (run `48642197404`), site 200. Fluxo vigente: sync `main→dev` antes de promoções quando houver divergência de conteúdo; agente não mergeia `main` nem deploya.
+3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Em 2026-12-10: nenhuma worktree ativa além do checkout principal; branches dos PRs #236/#239/#240 removidas após merge.)
 4. **Atualizar OBJETIVO/ROADMAP quando o estado mudar** (este update corrige a defasagem de dez/2026).
 
 ### Dependente de humanos (não automatizável)
