@@ -42,10 +42,11 @@ const MANIFEST = {
     'test:unit': 'node --test tests/unit/*.test.js',
     'test:e2e': 'playwright test tests/e2e',
     'test:perf': 'playwright test tests/perf',
+    'test:dist': 'npx playwright test tests/zz-boot-manifest.spec.js --project=desktop-chromium',
     'build:images': 'node scripts/build-images.mjs',
     build: 'npm run validate && node scripts/build.mjs',
     lhci: 'lhci autorun',
-    ci: 'npm run preflight && npm run test:unit && npm run build:images && npm run build && npm run test:e2e && npm run test:perf'
+    ci: 'npm run preflight && npm run test:unit && npm run build:images && npm run build && npm run test:dist && npm run test:e2e && npm run test:perf'
   },
   devDependencies: {
     '@lhci/cli': '0.14.0',
@@ -279,7 +280,7 @@ test('package.json must declare the same node floor as preflight enforces', asyn
 
 test('npm ci must run preflight, unit, media, build and the browser suites without hiding failures', async () => {
   const preflight = await loadPreflight();
-  const required = ['preflight', 'test:unit', 'build:images', 'build', 'test:e2e', 'test:perf'];
+  const required = ['preflight', 'test:unit', 'build:images', 'build', 'test:dist', 'test:e2e', 'test:perf'];
   const steps = required.map((name) => `npm run ${name}`);
   const chained = steps.join(' && ');
   const result = check(preflight.evaluatePreflight(hostContext(), projectFixture({ manifest: { scripts: { ...MANIFEST.scripts, ci: 'npm run test:unit || true' } } })), 'scripts');

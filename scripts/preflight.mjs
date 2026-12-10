@@ -51,8 +51,8 @@ const USED_BY = Object.freeze({
   // T219: the published-raster content audit OCRs the shipped frames and fails
   // rather than skipping, so a missing tesseract must be caught here first.
   tesseract: ['test:e2e', 'ci'],
-  'playwright-browsers': ['test', 'test:e2e', 'test:perf', 'ci'],
-  'browser-launch': ['test', 'test:e2e', 'test:perf', 'ci'],
+  'playwright-browsers': ['test', 'test:e2e', 'test:perf', 'test:dist', 'ci'],
+  'browser-launch': ['test', 'test:e2e', 'test:perf', 'test:dist', 'ci'],
   'librsvg': ['build:images', 'test:unit'],
   chrome: ['lhci', 'ci:lighthouse'],
   lhci: ['lhci', 'ci:lighthouse'],
@@ -65,7 +65,7 @@ const USED_BY = Object.freeze({
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const FLOOR_PATTERN = />=\s*(\d+(?:\.\d+)*)/;
-const CI_REQUIRED_STEPS = Object.freeze(['preflight', 'test:unit', 'build:images', 'build', 'test:e2e', 'test:perf']);
+const CI_REQUIRED_STEPS = Object.freeze(['preflight', 'test:unit', 'build:images', 'build', 'test:dist', 'test:e2e', 'test:perf']);
 const CI_FORBIDDEN = Object.freeze([
   { pattern: /\|\|\s*true/, label: '|| true' },
   { pattern: /\|\|\s*:/, label: '|| :' },
@@ -93,7 +93,7 @@ const REMEDIES = Object.freeze({
   installed: 'sync the toolchain with the committed pins using `npm ci` and re-run npm run preflight',
   lockfile: 'generate the reproducible install manifest with `npm install --package-lock-only` and commit package-lock.json so `npm ci` is deterministic',
   engines: 'declare `engines.node` in package.json as ">=20.0.0" so the host floor matches the floor this script enforces',
-  scripts: 'wire npm run ci to chain npm run preflight, test:unit, build:images, build, test:e2e and test:perf with && only, so no browser or reference gate is skipped or swallowed'
+  scripts: 'wire npm run ci to chain npm run preflight, test:unit, build:images, build, test:dist, test:e2e and test:perf with && only, so no browser or reference gate is skipped or swallowed'
 });
 
 function entry({ id, ok, found = null, expected, message, remedy }) {

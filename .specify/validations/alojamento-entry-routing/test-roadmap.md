@@ -18,7 +18,7 @@ catalog/shell consistency. No media, storage schema, audio, or visual changes.
 | 1 | `npm run validate` | `story.json`, `o-alojamento.json` and `catalog valid` | yes |
 | 2 | `node --test tests/unit/entry-manifest.test.js` | catalog entries match `data-story-manifest`; unique entries | yes |
 | 3 | `npx playwright test tests/e2e/story-routing.spec.js --project=desktop-chromium` | index = main-story; alojamento = o-alojamento; fixture override = test-story | yes |
-| 4 | Same E2E spec on all five projects | 15/15 or equivalent pass across mobile/desktop engines | yes |
+| 4 | Same E2E spec on all five projects | 20/20 or equivalent pass across mobile/desktop engines | yes |
 | 5 | `npm run test:unit` | full unit suite green (315 prior + new) | yes |
 | 6 | `npm run build` | build completes within budgets; `dist/alojamento.html` and `dist/index.html` generated | yes |
 | 7 | Serve `dist/` on a local port and load `/alojamento.html` | `document.title` and `#story-title` = `O Alojamento`; story boots | yes |
