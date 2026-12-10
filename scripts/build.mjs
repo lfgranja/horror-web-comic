@@ -612,15 +612,22 @@ export function firstFramePicture(manifest) {
  * these anchors is a build failure, not a quiet return to a 2.9 s LCP.
  */
 export function assertEntryShellParity(html, expectedManifest, expectedTitle, htmlName = 'entry.html') {
-  const declared = /<main\b[^>]*\bdata-story-manifest="([^"]+)"/i.exec(html)?.[1] ?? null;
+  const decodeEntities = (value) => value
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&#x27;/gi, "'");
+  const declared = (/<main\b[^>]*\bdata-story-manifest="([^"]+)"/i.exec(html)?.[1] ?? null)?.replace(/^\.\//, '');
   if (declared !== expectedManifest) {
     throw mediaError(`${htmlName} declares data-story-manifest="${declared}" but the catalog manifest is "${expectedManifest}"`, 'build-invalid');
   }
-  const heading = /<h1\b[^>]*\bid="story-title"[^>]*>([^<]+)<\/h1>/i.exec(html)?.[1]?.trim() ?? null;
+  const heading = decodeEntities(/<h1\b[^>]*\bid="story-title"[^>]*>([^<]+)<\/h1>/i.exec(html)?.[1] ?? '').trim() || null;
   if (heading !== expectedTitle) {
     throw mediaError(`${htmlName} ships #story-title "${heading}" but the manifest title is "${expectedTitle}"`, 'build-invalid');
   }
-  const title = /<title>([^<]+)<\/title>/i.exec(html)?.[1]?.trim() ?? null;
+  const title = decodeEntities(/<title>([^<]+)<\/title>/i.exec(html)?.[1] ?? '').trim() || null;
   if (title !== expectedTitle) {
     throw mediaError(`${htmlName} ships <title> "${title}" but the manifest title is "${expectedTitle}"`, 'build-invalid');
   }

@@ -51,8 +51,8 @@ const USED_BY = Object.freeze({
   // T219: the published-raster content audit OCRs the shipped frames and fails
   // rather than skipping, so a missing tesseract must be caught here first.
   tesseract: ['test:e2e', 'ci'],
-  'playwright-browsers': ['test', 'test:e2e', 'test:perf', 'ci'],
-  'browser-launch': ['test', 'test:e2e', 'test:perf', 'ci'],
+  'playwright-browsers': ['test', 'test:e2e', 'test:perf', 'test:dist', 'ci'],
+  'browser-launch': ['test', 'test:e2e', 'test:perf', 'test:dist', 'ci'],
   'librsvg': ['build:images', 'test:unit'],
   chrome: ['lhci', 'ci:lighthouse'],
   lhci: ['lhci', 'ci:lighthouse'],

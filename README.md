@@ -58,7 +58,7 @@ npm run ci
 ```
 
 `npm run ci` encadeia com `&&` e sem mascarar falhas: `preflight`, `validate`,
-`test:unit`, `build:images`, `build`, `test:e2e` e `test:perf`. Os portões de
+`test:unit`, `build:images`, `build`, `test:dist`, `test:e2e` e `test:perf`. Os portões de
 navegador e de referência não são ignorados: se faltar um executável de
 Playwright, o preflight interrompe a cadeia. O gate do Lighthouse é separado,
 porque exige o Chrome e uma execução mais longa:

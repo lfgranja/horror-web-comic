@@ -64,7 +64,7 @@ unchanged.
 
 - Forward arrival on the illusion frame still renders canonical text/`alt`.
 - First-arrival class timer (`durationMs`) and revisit attenuation unchanged.
-- Safe sensory mode still suppresses the illusion (unchanged gate in `moveTo`).
+- Safe sensory mode suppression is unchanged: the toggle-time purge (`purgeSensoryEffects()`) removes class/audio/timer effects; there is no `moveTo` gate to preserve.
 
 ## Open Questions
 

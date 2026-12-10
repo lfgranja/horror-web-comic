@@ -16,7 +16,7 @@ Status geral: **parcial** — ver `docs/adr/001-adocao-mdmv-dark-factory.md`.
 - [x] Override 022 marcado **local-only/proposta-pendente** (host GitHub ≠ Forgejo; adaptações de CI/proteções tratadas localmente).
 
 ## Gates determinísticos (G2/G4)
-- [x] CI de produto determinístico maduro existente (`.github/workflows/ci.yml`: `preflight→validate→test:unit→build:images→build→test:e2e→test:perf`, trailers, Lighthouse; jobs `webkit-layout-gate`, `macos-webkit-compositor`).
+- [x] CI de produto determinístico maduro existente (`.github/workflows/ci.yml`: `preflight→validate→test:unit→build:images→build→test:dist→test:e2e→test:perf`, trailers, Lighthouse; jobs `webkit-layout-gate`, `macos-webkit-compositor`).
 - [x] Gate SDD determinístico local (`scripts/ci/sdd-gate.py` + `.github/workflows/sdd-gate.yml`) com baseline explícita (`docs/governance/sdd-chain-baseline.json`) para estado real das specs — roda em paralelo, cadeia de produto intacta.
 - [~] Required status checks / branch protection GitHub — estado real verificado em 2026-11-11: `dev` tem proteção com review policy (0 approvals exigidos) e **sem required checks**; `main` exige `head-must-be-dev` (check não produzido por nenhum workflow deste repo) + 1 aprovação; `require_code_owner_reviews=false`, `enforce_admins=false`; CODEOWNERS é consultivo. Nenhum required status check coberto pelo gate está configurado. Configurar é **decisão/adminização do repositório, pendente de autorização explícita** — não foi feito nesta adoção.
 - [ ] Runner self-hosted seguro (Forgejo/hub) — **N/A** (host GitHub, runners GitHub-hosted). Reavaliar se mudar de host/runner.
