@@ -38,7 +38,7 @@ O projeto está “pronto” quando, **simultaneamente**:
 - **Specs:**
   - `001-cinematic-player`: 196/228 tarefas concluídas, **32 abertas** (T070 fechada com evidência CI 2026-12-09; restantes bloqueadas por evidência humana/dispositivo/AT); checklists 5/5 sem itens abertos; R4 **CONDITIONAL/NOT APPROVED**; R7 **NOT READY** (baseline: única exceção ativa, expira 2027-01-30).
   - `002-theme-switcher`: 26/26; R4 **APPROVED** (retroativo, 2026-12-09); R7 **RELEASED** (retroativo).
-  - `003-artcraft-local-authoring`: 69/69; R4 **APPROVED**; R7 **RELEASED** (retroativo) + atestação/T039 registradas.
+  - `003-artcraft-local-authoring`: 68/68; R4 **APPROVED**; R7 **RELEASED** (retroativo) + atestação/T039 registradas.
   - `004-wcag-aaa-audit-pipeline`: 63/63; R4 **APPROVED**; R7 **RELEASED** (retroativo, escopo automatizado).
   - `005-korean-horror-mechanics`: 56/56; R4 **APPROVED** (re-graduação 2026-12-09); R7 **RELEASED** (retroativo, ressalvas declaradas).
 - **Governança:** `.specify/validations/` (26 entradas) e `.specify/releases/` presentes; `docs/governance/sdd-chain-baseline.json` só mantém exceção da 001 (32 tarefas abertas).

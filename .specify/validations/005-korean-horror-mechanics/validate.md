@@ -7,7 +7,7 @@
 - **Gate:** R4
 - **Tipo:** avaliação de estado atual — re-graduação com evidência atual (substitui a avaliação BLOCKED de 2026-11-11)
 - **Data:** 2026-12-09
-- **Resultado:** **APPROVED** (retroativo, com ressalvas declaradas; veredito do SWE registrado na aprovação do PR de re-graduação)
+- **Resultado:** **APPROVED** (retroativo, com ressalvas declaradas; re-graduação decidida pelo SWE no ciclo 9 de `.specify/memory/STATE.md` e mergeada no PR #211, sem review explícito registrado — ver `.specify/validations/r4r7-regrade-002-005/evidence.md`)
 
 > **Baseline:** a exceção `blocked` da 005 em `docs/governance/sdd-chain-baseline.json` é removida nesta re-graduação; o gate autoritativo do ALVO (`sdd-gate.py`) é a autoridade de cadeia, não o checklist de artefatos da factory.
 

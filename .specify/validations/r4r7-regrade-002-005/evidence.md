@@ -8,4 +8,6 @@
 | 4 | CI do PR no head exato | [NV] — observado via babysitter após abertura; registrado no comentário de fechamento do PR | PENDING |
 | 5 | aprovação humana (veredito R4/R7) | [NV] — ação do SWE no PR | PENDING |
 
+> Nota: não há review determinístico no PR #211; o merge do PR pelo SWE registra a conclusão da re-graduação. A linha 5 permanece `[NV]` para o review.
+
 Evidência citada nos drafts (observada em ciclos anteriores, referenciada nos artefatos): runs 48213622251 e 48215041942 verdes (matriz completa), PR #182 mergeado (`ee32e61`), T047 fechada com runs 47755442361/47762436404 (STATE do ciclo de drenagem).
