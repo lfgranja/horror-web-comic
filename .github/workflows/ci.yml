@@ -103,6 +103,9 @@ jobs:
       - name: Production build (asset + code budgets enforced)
         run: npm run build
 
+      - name: Production entry routing (dist)
+        run: npx playwright test tests/zz-boot-manifest.spec.js --project=desktop-chromium
+
       - name: Performance budgets (non-skippable)
         run: npm run test:perf
 

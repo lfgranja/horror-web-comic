@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test('memory illusion latch persists after revisit on alojamento', async ({ page }) => {
   await page.goto('/alojamento.html');
   await page.waitForFunction(() => !!window.__cinematicPlayer);
+  expect(await page.evaluate(() => window.__cinematicPlayer.story.id)).toBe('o-alojamento');
   await page.evaluate(() => { const p = window.__cinematicPlayer; p.pause(); if (p.index !== 0) p.moveTo(0, false); });
   await expect(page.locator('#player')).toHaveAttribute('data-frame-id', 'frame-01');
   await page.evaluate(() => { window.__cinematicPlayer.navigate(1); });
