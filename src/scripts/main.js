@@ -7,12 +7,14 @@ import { CinematicPlayer } from './player.js';
 
 const PRODUCTION_MANIFEST = 'src/data/story.json';
 
-// T166 — the `?story=` selector is test tooling, not a public feature. The
-// plan defines exactly one production manifest, so the production bundle
-// ignores the selector entirely and always loads it. The bundle is emitted by
-// esbuild as `src/scripts/main-[hash].js` while the dev server serves this
-// file verbatim as `src/scripts/main.js`, which is the signal used below (the
-// static dev server has no bundler `define`).
+// T166 — the `?story=` selector is test tooling, not a public feature. Each
+// production entry shell declares its manifest in `data-story-manifest`; the
+// build validates the catalog entry and injects that entry's first frame. The
+// production bundle ignores the selector entirely and uses the declared
+// manifest. The bundle is emitted by esbuild as `src/scripts/main-[hash].js`
+// while the dev server serves this file verbatim as `src/scripts/main.js`,
+// which is the signal used below (the static dev server has no bundler
+// `define`).
 // On the dev/test server the override is honored so the E2E suite can point
 // the player at fixtures under `tests/` (see `tests/e2e/helpers.js`); any
 // other value is still passed to `loadStory`, where `isSafeLocalReference`
@@ -25,10 +27,16 @@ function isProductionBundle() {
   }
 }
 
+function declaredStoryUrl() {
+  const declared = document.querySelector('main[data-story-manifest]')?.getAttribute('data-story-manifest');
+  return declared ?? PRODUCTION_MANIFEST;
+}
+
 function resolveStoryUrl() {
+  const declared = declaredStoryUrl();
   const requested = new URLSearchParams(globalThis.location.search).get('story');
-  if (!requested) return PRODUCTION_MANIFEST;
-  if (isProductionBundle()) return PRODUCTION_MANIFEST;
+  if (!requested) return declared;
+  if (isProductionBundle()) return declared;
   if (requested === PRODUCTION_MANIFEST) return requested;
   if (requested.startsWith('tests/')) return requested;
   // Not a supported override: hand it to `loadStory` anyway so unsafe values
