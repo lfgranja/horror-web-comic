@@ -61,6 +61,13 @@ test('build-time parity accepts a matching shell and rejects drift', () => {
     () => assertEntryShellParity(html, 'src/data/stories/o-alojamento.json', 'A Casa que Respira', 'alojamento.html'),
     /story-title/
   );
+  // `&amp;lt;` decodes once to `&lt;`, never to `<` (&amp; decoded last).
+  const encoded = '<title>&amp;lt;</title><main data-story-manifest="./src/data/story.json"><h1 id="story-title">&amp;lt;</h1></main>';
+  assert.equal(assertEntryShellParity(encoded, 'src/data/story.json', '&lt;', 'index.html'), true);
+  assert.throws(
+    () => assertEntryShellParity(encoded, 'src/data/story.json', '<', 'index.html'),
+    /story-title/
+  );
 });
 
 test('every catalog shell passes the build-time parity assertion', () => {
