@@ -1,7 +1,9 @@
 # OBJETIVO.md — horror-web-comic
 
-> **Atualizado em:** 2026-12-07 (orquestração autônoma 80/20 — drenagem completa; nota anterior de 2026-11-12 permanece abaixo como histórico no corpo do documento).
-> **Branches:** `dev` @ `dc39b95` (`origin/dev`, pós-merge #190). **Mesclados em 2026-12-07:** #182 (loops cross-tab + pin Ubuntu, merge `ee32e61`), #189 (SC-018 phantom-rAF probe), #183 (governança MDMV endurecida: verdict-line-only no sdd-gate, drift com verificação em disco — blockers de ACR corrigidos em `e51d817`), #186 (Playwright 1.65.1), #188 (fast-check 4.11.0), #190 (@lhci/cli 0.16.1; #187 fechado como substituído). **CI em `dev`: VERDE** — run 47755442361 @`ee32e61` (success integral) e 47762436404 @`a17058c` (success); T047 da spec 005 fechada com essa evidência. Pendente deliberado: PR `dev → main` escalado ao SWE (merge em `main` e deploy são competência humana exclusiva).
+> **Atualizado em:** 2026-12-09 (verificação local + inspeção de `origin/dev`/PRs). Histórico 2026-11-12/2026-12-07 preservado abaixo.
+> **Repo/branches:** local `dev` @ `b5af745` (behind `origin/dev` by 5); `origin/dev` tip `87be4bc` (2026-12-09, merge PR #211). Worktrees: checkout principal (`dev`) + `.specify/queue/worktrees/r4r7-regrade` em `fix/r4r7-regrade-002-005` @ `021bbeb` (PR #211 já **MERGED**). Working tree local: apenas `AGENTS.md` modificado (esta sessão); sem outros arquivos sujos rastreados. PRs abertos: nenhum (gh, 2026-12-09).
+> **Verificado agora (local, 2026-12-09):** `npm run validate` PASS (2 manifests + catalog); `npm run test:unit` PASS (**315/315**). Não executei `build/build:images/e2e/perf/lhci` nesta verificação.
+> **Evidência documental/CI (STATE, não reexecutada agora):** ciclos 80/20 até #16 registram gates verdes locais/CI em PRs recentes (incl. build/lhci/perf/trailers citados no STATE). `OBJETIVO/ROADMAP` anteriores citavam CI verde em dev nos runs 47755442361/47762436404 (2026-12-07). Deploy em `main`/`github-pages` segue bloqueado por política de ambiente (STATE).
 
 ## Visão
 
@@ -21,37 +23,43 @@ O projeto está “pronto” quando, **simultaneamente**:
 
 ## Quanto do caminho já percorremos
 
-### Produto e base técnica (verificado 2026-11-12)
+### Produto e base técnica (verificado localmente em 2026-12-09, salvo nota)
 
-- Player estático vanilla (ES modules, sem backend/framework) com manifestos `src/data/story.json` ("A Casa que Respira") e `stories/o-alojamento.json`, catálogo `src/data/catalog.json`.
-- `npm run validate` → **pass** (2026-11-12); `npm run report` → **COMPATIBLE**; `npm run build` → **pass**; `npm run build:images` → **pass**.
-- `npm run test:unit` → **237/237** at fix branch (incluindo 3 testes de regressão cross-tab); **246/246** com a camada de governança (9 testes do SDD gate).
-- E2E local (desktop-chromium), 2026-11-11/12: `tests/e2e/sync.spec.js` **7/7**, `tests/e2e/theme-persistence.spec.js` **4/4**, `tests/e2e/persistence-flow.spec.js` **6/6**, `tests/e2e/zz-end-state-coverage.spec.js` **passing** (incl. 320x568/360x800/1440x900), `tests/e2e/theme-switcher.spec.js` **5/5** (9/9 combined with persistence), `tests/e2e/sensory-*.spec.js` **8/8**.
+- Player estático vanilla (ES modules, sem backend/framework). Duas entradas: `index.html` e `alojamento.html` (shells quase idênticos), ambas usando `src/scripts/main.js`.
+- Conteúdo/manifestos: `src/data/catalog.json` (2 histórias) → `src/data/story.json` ("A Casa que Respira") e `src/data/stories/o-alojamento.json` ("O Alojamento"). `npm run validate` **PASS** (2 manifests + catalog, 2026-12-09).
+- `npm run test:unit` **PASS 315/315** (2026-12-09, local). `build`/`build:images`/`test:e2e`/`test:perf`/`lhci` **não reexecutados** nesta verificação; STATE registra ciclos recentes com essas gates verdes.
+- Runtime implementado (código + testes presentes): carregamento/validação de manifesto (fail-closed), player cinematográfico (auto-advance, navegação quadro/cena/início/fim, overlay de fim, retomada), áudio (bed + stings, mute/volume, desbloqueio por gesto, fallback silencioso), storage local `hwc.*` + sync cross-tab (BroadcastChannel + storage), temas (cinema/noir/eldritch/industrial/shadow-props), diálogo/catalogo sensorial, memória/ilusão por história, acessibilidade (teclado, reduced-motion, alvos, live region), build com budgets/injeção de primeiro frame/checagens de mídia.
+- Bugs registrados: **38** diretórios em `.specify/bugs/`, cada um com `assessment.md` + `fix.md` + `test.md`.
 
-### Fluxo Speckit (verificado 2026-11-12)
+### Fluxo Speckit (estado em `origin/dev` 87be4bc, 2026-12-09)
 
 - **Constituição:** `.specify/memory/constitution.md` v2.1.0.
-- **Specs:** `001-cinematic-player` **195/228**, 33 abertas; `002-theme-switcher` **26/26** (R4 **rebaixado** para CONDITIONAL/NOT APPROVED em 2026-11-12 porque seus próprios E2E estavam vermelhos — PR #183); `003-artcraft` **68/68** (+ attestations); `004-wcag-aaa-audit-pipeline` **63/63**; `005-korean-horror-mechanics` **56/56** — **T047 fechada em 2026-12-07** com CI verde em `dev` (run 47755442361).
-- **Bugs (`.specify/bugs/`, 32 diretórios):** completos com `assessment.md` + `fix.md` + `test.md`; os dois casos WebKit 320x568 foram marcados `verified` em 2026-12-07 com os runs verdes em `dev`, e `perf-sc018-webkit-phantom-raf` foi registrado pelo PR #189.
+- **Assessments:** 4 (`artcraft` needs-clarification; `ci-cd-path-aware-repagination` go/faseado; `theme-switcher` go; `wcag-aaa-audit-pipeline` go). Cadeia intake→decision completa.
+- **Specs:**
+  - `001-cinematic-player`: 196/228 tarefas concluídas, **32 abertas** (T070 fechada com evidência CI 2026-12-09; restantes bloqueadas por evidência humana/dispositivo/AT); checklists 5/5 sem itens abertos; R4 **CONDITIONAL/NOT APPROVED**; R7 **NOT READY** (baseline: única exceção ativa, expira 2027-01-30).
+  - `002-theme-switcher`: 26/26; R4 **APPROVED** (retroativo, 2026-12-09); R7 **RELEASED** (retroativo).
+  - `003-artcraft-local-authoring`: 69/69; R4 **APPROVED**; R7 **RELEASED** (retroativo) + atestação/T039 registradas.
+  - `004-wcag-aaa-audit-pipeline`: 63/63; R4 **APPROVED**; R7 **RELEASED** (retroativo, escopo automatizado).
+  - `005-korean-horror-mechanics`: 56/56; R4 **APPROVED** (re-graduação 2026-12-09); R7 **RELEASED** (retroativo, ressalvas declaradas).
+- **Governança:** `.specify/validations/` (26 entradas) e `.specify/releases/` presentes; `docs/governance/sdd-chain-baseline.json` só mantém exceção da 001 (32 tarefas abertas).
 
 ## O que ainda falta
 
-### Automatizável (estado em 2026-12-07)
+### Automatizável / engenharia (estado atual)
 
-1. ~~Merge de #182~~ **FEITO** — mesclado 2026-12-07 (`ee32e61`); T047 fechada com run verde em `dev`.
-2. ~~Merge de #183~~ **FEITO** — mesclado 2026-12-07 (`a66ff09`) após correção dos 2 blockers de ACR (parser de veredito do sdd-gate; drift verificando disco), ACR rodada 2 PASS.
-3. ~~End-to-end verde em `dev`~~ **FEITO** — runs 47755442361 e 47762436404 SUCCESS integrais (todas as fases e jobs).
-4. **Registro pós-fix (este PR):** T047 marcada, bugs WebKit 320x568 → `verified` com os runs verdes, escopos 002/005 (validate/release) **aguardando decisão do SWE** — evidência de E2E verde sustentada existe (runs acima + roteiro local 57/57 em sync/theme), mas a re-graduação R4/R7 é decisão humana registrada; `ESC-HWC-20261111-001` a fechar pelo SWE junto.
-5. **Deploy em merge para `main`:** NÃO configurado (só existe `ci.yml`; nenhum job de deploy em push para `main`) — gap registrado para o SWE configurar; agente não cria workflow/webhook por conta própria.
-6. **Governança de merge:** ruleset `dev-pr-only` exige 1 aprovação (auto-aprovação impossível no GitHub); merges deste ciclo usaram o bypass de admin do owner com evidência colada em cada PR — para merges autônomos recorrentes sem bypass, o SWE precisaria de conta/bot revisor distinta (registrado no INBOX da MDMV-Autonoma).
+1. **Spec 001 — fechar as 32 tarefas abertas restantes** (de 33; T070 fechada com evidência CI 2026-12-09): probe/usabilidade de descoberta de áudio (n≥10), estudo de compreensão sem áudio (n≥10), matriz completa browser/orientação/dispositivo real (incl. Safari/iOS físico ou decisão SWE sobre WebKit Playwright), gate FPS SC-018 em dispositivo físico de referência, auditoria WCAG 2.2 AAA com AT real + walkthrough final. Código existe; falta evidência formal humana/dispositivo.
+2. **Promoção `dev → main` / deploy em `main`**: dependem de decisão/configuração do SWE (deploy em `main`/`github-pages` bloqueado por política de ambiente, conforme STATE). Agente não mescla `main` nem cria workflow/deploy por conta própria.
+3. **Higiene de branches/worktree**: manter apenas worktree/branch ativos com dono; remover worktrees/branches mergeados. (Worktree `r4r7-regrade` removida em 2026-12-09; PR #232 aberto para evidence pack.)
+4. **Atualizar OBJETIVO/ROADMAP quando o estado mudar** (este update corrige a defasagem de dez/2026).
 
 ### Dependente de humanos (não automatizável)
 
-1. **Usabilidade** (n ≥ 10) — áudio + compreensão sem áudio.
-2. **WCAG 2.2 AAA manual** — teclado, AT reais, 200% reflow.
-3. **Matriz e dispositivos reais** — WebKit/Safari físico.
+1. **Usabilidade** (n ≥ 10) — descoberta do controle de áudio + compreensão sem áudio.
+2. **WCAG 2.2 AAA manual** — teclado, leitores de tela/AT reais, reflow 200%.
+3. **Matriz e dispositivos reais** — WebKit/Safari físico e hardware de referência.
 4. **Certificação FPS em hardware real** — SC-018.
-5. **Issue #78 e backlog** — 48 issues abertas (#31–#78); priorização humana/review.
+5. **Triagem/priorização do backlog de issues** (confirmar contagem/estado atual no GitHub antes de agir).
+6. **Revisão estética final dos masters** (decisão humana).
 
 ## Fontes de verificação e pesquisa (alta confiabilidade)
 

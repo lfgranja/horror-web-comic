@@ -11,12 +11,14 @@ npm run preflight                                        # first, always: toolch
 npm run serve                                            # dev only: python3 http.server :8080 (NOT for E2E)
 ```
 
-Full gate, exact order (`package.json` `scripts.ci`, also `.github/workflows/ci.yml`):
+Full local gate, exact order (`package.json` `scripts.ci`):
 
 ```bash
 npm run preflight && npm run validate && npm run test:unit && npm run build:images && npm run build && npm run test:e2e && npm run test:perf
 npm run ci:lighthouse    # separate: lhci against dist/ (run npm run build first; needs Chrome/CHROME_PATH)
 ```
+
+CI (`.github/workflows/ci.yml`, push/PR to `dev`/`main`) runs the same checks but split: `gate` (preflight, unit, build:images, build, perf, trailers, Lighthouse), `e2e` matrix (one Playwright project/job), plus `webkit-layout-gate` and `macos-webkit-compositor`; `ci-required` aggregates them (not wired as a required context).
 
 Focused verification:
 
@@ -27,6 +29,8 @@ npm run test:perf:webkit # fps.spec.js on mobile+desktop WebKit only
 npm test                 # ALL Playwright under tests/ incl. tests/zz-boot-manifest.spec.js (needs prior build)
 npm run report -- <manifest.json> [--root <dir>] [--json] [--out file]  # static compat audit; not a build substitute
 ```
+
+Build rules: `npm run build` does `npm run validate` first (then `scripts/build.mjs`). `npm run validate` checks every catalog manifest + catalog/manifest sensory-descriptor parity (order-insensitive). `npm test` matches `**/*.spec.js` under `tests/` (so e2e + perf + root `zz-boot-manifest.spec.js`). `test:e2e`/`test:perf` scope to subdirs.
 
 ## Architecture & entrypoints
 

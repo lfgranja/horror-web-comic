@@ -65,3 +65,13 @@ Date: 2026-09-24
 - WebKit and mobile Safari remain unexecuted because the host lacks `libicu74` and `libjpeg-turbo8`.
 - Human studies T032a/T053b/T095/T096/T121/T122/T126/T127 remain pending; no participant data was fabricated.
 
+
+## 2026-12-09 — CI/head evidence refresh (no human/real-device claims)
+
+- [EV] `npm run validate`: PASS (2 manifests + catalog valid), local worktree on origin/dev code.
+- [EV] `npm run test:unit`: PASS 315/315, local main repo (2026-12-09).
+- [EV] CI `ci` run **48431283143** (dev push, head `87be4bcb8fb65e08c2357429987f110aad33b1f8`, 2026-12-09T23:31:31Z): **SUCCESS**. Jobs green: gate, e2e(mobile-chromium, chromium), e2e(desktop-chromium, chromium), e2e(desktop-firefox, firefox), e2e(mobile-webkit, webkit), e2e(desktop-webkit, webkit), webkit-layout-gate, macos-webkit-compositor, ci-required.
+- [EV] CI `SDD Gate` run **48431283388** (same head): **SUCCESS**.
+- [EV] Local host preflight (2026-12-09): Node 22.23.4, npm 10.9.9, Python 3.14.10, ffmpeg/ffprobe 8.1.3, tesseract 5.5.4, Chrome present; Playwright browsers present and launch headless (chromium 159.0.8154.6, firefox 159.0, webkit 27.2). Worktree preflight failed only because `node_modules` was not installed in the worktree (`lhci`/installed-versions checks).
+- [NV] No new human usability study, no real AT/screen-reader session, no real Apple Safari/iOS Safari hardware run, and no physical 360x800/~4GB reference-device FPS certification performed in this session.
+- See `specs/001-cinematic-player/notes/spec001-closure-evidence-2026-12-09.md` for the 33-task closure matrix.
