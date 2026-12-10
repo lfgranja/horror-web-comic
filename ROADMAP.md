@@ -13,7 +13,7 @@ Roadmap orientado a **Outcomes (Resultados Mensuráveis)** e priorizado por ICE/
 |---|---|---|
 | Produto/runtime | Player estático vanilla (ES modules, sem backend). 2 histórias no catálogo (`A Casa que Respira`, `O Alojamento`) | `index.html`, `alojamento.html`, `src/scripts/*`, `src/data/catalog.json` |
 | Validação local (2026-12-09) | `validate` PASS; `test:unit` 315/315 PASS | execução local nesta sessão |
-| Specs (SDD) | 001 **196/228 (32 abertas)** (T070 fechada com evidência CI 2026-12-09); 002 26/26; 003 69/69; 004 63/63; 005 56/56 | `specs/*/tasks.md` |
+| Specs (SDD) | 001 **196/228 (32 abertas)** (T070 fechada com evidência CI 2026-12-09); 002 26/26; 003 68/68; 004 63/63; 005 56/56 | `specs/*/tasks.md` |
 | R4/R7 (origin/dev) | 001 CONDITIONAL/NOT READY (única exceção baseline, expira 2027-01-30). 002/003/004/005 **APPROVED/RELEASED** (retroativos; 002/005 re-graduados em 2026-12-09) | `.specify/validations/*`, `.specify/releases/*`, `docs/governance/sdd-chain-baseline.json` |
 | Assessments | 4 completos; `artcraft-horror-comic-reform` = needs-clarification; `ci-cd-path-aware-repagination` = go (faseado) | `.specify/assessments/*/decision.md` |
 | CI/entrega (documentado) | STATE registra ciclos 80/20 com CI/gates verdes; deploy `main`/`github-pages` bloqueado por política de ambiente | `.specify/memory/STATE.md` |

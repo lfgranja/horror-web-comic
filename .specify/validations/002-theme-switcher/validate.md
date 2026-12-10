@@ -7,7 +7,7 @@
 - **Gate:** R4
 - **Tipo:** retroativo — re-graduação com evidência atual (substitui a avaliação de 2026-11-12)
 - **Data:** 2026-12-09
-- **Resultado:** **APPROVED** (retroativo, com limites declarados; veredito do SWE registrado na aprovação do PR de re-graduação)
+- **Resultado:** **APPROVED** (retroativo, com limites declarados; re-graduação decidida pelo SWE no ciclo 9 de `.specify/memory/STATE.md` e mergeada no PR #211, sem review explícito registrado — ver `.specify/validations/r4r7-regrade-002-005/evidence.md`)
 
 ## Pré-requisitos
 
