@@ -31,7 +31,7 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
-    "fast-check": "4.11.0",
+    "fast-check": "4.11.1",
     "sharp": "0.35.6"
   }
 }
